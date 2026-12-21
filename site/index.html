@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI와 함께하는 공문서 작성과 보고 · 울진군 신규임용공무원</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--deep:#0a2a43;--deep2:#0f3b5c;--sea:#1f6fa3;--paper:#f7f8f6;--ink:#121c26;--soft:#4f5d69;--line:#d8dee3;--red:#e2483d;--mist:#dbe8f1;--ok:#1f7a55;--sun:#ffd36e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--deep);color:var(--ink);font:17px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer;min-height:44px;border:0;border-radius:999px;padding:0 20px;font-weight:500}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#deck{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+#deck::-webkit-scrollbar{display:none}
+.s{flex:0 0 100%;height:100%;scroll-snap-align:start;overflow-y:auto;overflow-x:hidden;padding:max(64px,env(safe-area-inset-top)) max(6vw,20px) 110px;background:var(--paper);position:relative}
+.s.dk{background:var(--deep);color:#fff}
+.s.md{background:var(--mist)}
+.s.rd{background:var(--red);color:#fff}
+.in{max-width:1180px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:20px}
+.ey{font-size:15px;font-weight:500;color:var(--red);margin:0;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.dk .ey{color:#ff9d93}.rd .ey{color:#ffe1dd}
+h1{font-size:clamp(40px,7vw,88px);line-height:1.04;font-weight:800;margin:0;letter-spacing:-.02em}
+h2{font-size:clamp(30px,4.4vw,54px);line-height:1.1;font-weight:800;margin:0;letter-spacing:-.015em}
+h3{font-size:clamp(19px,2vw,24px);font-weight:800;margin:0 0 8px}
+.lead{font-size:clamp(18px,2vw,23px);font-weight:300;color:var(--soft);margin:0;max-width:46ch}
+.dk .lead{color:#bcd3e4}.rd .lead{color:#ffe9e6}
+.light{font-weight:300}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.card{background:#fff;border-radius:22px;padding:22px;box-shadow:0 1px 0 #0000000d,0 10px 30px -18px #0a2a4366}
+.card p{margin:0}
+.dk .card{background:var(--deep2);box-shadow:none}
+.num{font-size:clamp(64px,10vw,128px);font-weight:800;line-height:.95;color:var(--red);margin:0}
+.src{font-size:13px;color:var(--soft);margin:0}
+.dk .src{color:#8fb0c8}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+.two.top{align-items:start}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+.pill{display:inline-block;font-size:13px;font-weight:500;border-radius:99px;padding:2px 12px;background:var(--red);color:#fff}
+.dk .pill{background:#ffffff1f}
+/* part cover */
+.part{font-size:clamp(90px,16vw,220px);font-weight:800;line-height:.85;margin:0;opacity:.18;letter-spacing:-.04em}
+/* timeline */
+.tl{display:grid;gap:10px}
+.tl div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:16px;align-items:baseline;background:var(--deep2);border-radius:16px;padding:14px 20px}
+.tl b{font-variant-numeric:tabular-nums;color:#ff9d93;font-weight:500}
+.tl span{font-size:clamp(17px,1.8vw,21px)}
+.tl small{color:#9fbad0;font-size:14px;margin-left:8px}
+/* tools */
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.tools{grid-template-columns:1fr}}
+.tools a{display:block;text-decoration:none;background:#fff;color:var(--ink);border-radius:22px;padding:22px;box-shadow:0 10px 30px -18px #0a2a4366}
+.tools a b{display:block;font-size:26px;font-weight:800}
+.tools a span{color:var(--soft);font-size:15px}
+.tools a.main{background:var(--deep);color:#fff}.tools a.main span{color:#bcd3e4}
+/* mock paper */
+.paperm{background:#fff;border-radius:6px;padding:28px clamp(18px,3vw,36px);box-shadow:0 24px 50px -24px #0a2a4380;width:100%;font-size:15px}
+.paperm .t{font-size:20px;font-weight:800;text-align:center;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:12px}
+.paperm p{margin:5px 0}
+.paperm .z{border-radius:8px;padding:8px 12px;margin:6px 0;position:relative}
+.paperm .z i{font-style:normal;font-size:12px;font-weight:800;color:#fff;background:var(--red);border-radius:99px;padding:1px 9px;margin-right:8px}
+.z.a{background:#eef4f8}.z.b{background:#fff6e5}.z.c{background:#eef7f1}
+.paperm .sum{background:var(--mist);border-radius:8px;padding:10px 14px;margin-bottom:10px}
+/* rules table */
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.rules div{background:#fff;border-radius:18px;padding:16px 18px}
+.rules b{display:block;font-size:14px;color:var(--soft);font-weight:500}
+.rules p{margin:4px 0 0;font-size:clamp(18px,1.9vw,22px);font-weight:800}
+.rules del{color:#9aa6b1;font-weight:300;font-size:.8em;margin-left:6px}
+/* sorter & quiz */
+.sort{display:grid;gap:10px}
+.item{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:12px 14px}
+.item p{flex:1 1 220px;margin:0;font-weight:500}
+.item button{background:var(--mist);color:var(--ink)}
+.item.good{box-shadow:inset 0 0 0 2px var(--ok)}
+.item.bad{box-shadow:inset 0 0 0 2px var(--red)}
+.fb{flex-basis:100%;font-size:14px;color:var(--soft)}
+.score{font-size:22px;font-weight:800;margin:0}
+/* fields & prompt */
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+label{display:block;font-size:14px;font-weight:500;margin-bottom:4px;color:var(--soft)}
+.dk label{color:#bcd3e4}
+input,select,textarea{width:100%;min-height:46px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+textarea{min-height:76px;resize:vertical;line-height:1.5}
+.prompt{background:#0d2234;color:#e8f1f7;border-radius:20px;padding:20px 22px;position:relative}
+.dk .prompt{background:#061a2b}
+.prompt .lb{font-size:13px;color:#8fb0c8;margin:0 0 6px;font-weight:500}
+.prompt pre{white-space:pre-wrap;margin:0 0 14px;font:15.5px/1.7 "Noto Sans KR",sans-serif}
+.cp{background:var(--red);color:#fff;font-weight:500}
+.cp.done{background:var(--ok)}
+.cp::before{content:"⧉ ";font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);font-size:15px;min-height:42px}
+.dk .chip{background:#ffffff14;color:#fff;box-shadow:none}
+.chip.done{background:var(--ok);color:#fff}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px}
+@media(max-width:860px){.vs{grid-template-columns:1fr}}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media(max-width:760px){.steps{grid-template-columns:1fr}}
+.steps div{background:var(--deep2);color:#fff;border-radius:20px;padding:20px}
+.steps b{display:block;font-size:clamp(22px,2.4vw,30px);font-weight:800}
+.steps span{color:#bcd3e4;font-size:15px;font-weight:300}
+.steps i{font-style:normal;font-size:14px;color:#ff9d93;font-weight:500}
+/* toggle */
+.seg{display:inline-flex;background:#fff;border-radius:999px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{background:transparent;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--deep);color:#fff}
+.dk .seg{background:#ffffff14}.dk .seg button{color:#fff}.dk .seg button[aria-pressed=true]{background:var(--red)}
+.sample{background:#fff;border-radius:20px;padding:24px 26px;font-size:clamp(17px,1.8vw,20px);line-height:1.75;white-space:pre-wrap;min-height:220px}
+/* timer */
+.tm{display:inline-flex;align-items:center;gap:8px;background:#ffffff;border-radius:999px;padding:4px 4px 4px 16px;box-shadow:inset 0 0 0 1px var(--line)}
+.dk .tm,.rd .tm{background:#ffffff1a;box-shadow:none}
+.tm b{font-variant-numeric:tabular-nums;font-size:20px;font-weight:800;min-width:3.2em}
+.tm button{min-height:38px;padding:0 14px;background:var(--deep);color:#fff;font-size:14px}
+.dk .tm button,.rd .tm button{background:#fff;color:var(--deep)}
+.tm.end b{color:var(--red)}.dk .tm.end b{color:#ff9d93}
+.say{background:#fff;color:var(--ink);border-radius:20px;padding:22px 24px;font-size:clamp(18px,2vw,22px);line-height:1.7}
+.clock b{font-size:clamp(54px,8vw,96px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.q{font-size:clamp(22px,2.6vw,32px);font-weight:800;margin:0;min-height:1.4em}
+/* team pick */
+.teams{display:flex;flex-wrap:wrap;gap:8px}
+.teams button{background:#ffffff14;color:#fff;min-width:96px}
+.teams button[aria-pressed=true]{background:var(--red)}
+.topic{font-size:clamp(24px,3vw,36px);font-weight:800;margin:0}
+.stepbar{display:flex;gap:6px;flex-wrap:wrap}
+.stepbar button{background:#ffffff14;color:#fff}
+.stepbar button[aria-pressed=true]{background:#fff;color:var(--deep)}
+/* checklist */
+.ck{display:grid;gap:10px}
+.ck label{display:flex;gap:12px;align-items:center;background:#fff;border-radius:16px;padding:13px 16px;font-size:17px;font-weight:500;color:var(--ink);cursor:pointer;margin:0}
+.ck input{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--ok)}
+.meter{height:14px;background:#fff;border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.big3{grid-template-columns:1fr}}
+.big3 div{border-top:3px solid #ff9d93;padding-top:16px}
+.big3 b{font-size:clamp(24px,3vw,36px);font-weight:800;line-height:1.2;display:block}
+.cta{display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:0 28px;border-radius:999px;background:#fff;color:var(--deep);font-weight:800;font-size:19px;text-decoration:none}
+.cta.r{background:var(--red);color:#fff}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.game{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:860px){.game{grid-template-columns:1fr 1fr}}
+.game div{background:#ffffff1a;border-radius:18px;padding:16px 18px}
+.game b{display:block;font-size:clamp(28px,3.4vw,44px);font-weight:800;line-height:1.1}
+/* cases */
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.case{display:flex;flex-direction:column;gap:6px;background:#fff;color:var(--ink);border-radius:20px;padding:18px 20px;text-decoration:none;box-shadow:0 10px 30px -18px #0a2a4366;transition:transform .15s}
+.case:hover{transform:translateY(-2px)}
+.dk .case{background:var(--deep2);color:#fff;box-shadow:none}
+.case .org{font-size:13px;font-weight:500;color:var(--red)}.dk .case .org{color:#ff9d93}
+.case .st{font-size:clamp(22px,2.3vw,30px);font-weight:800;line-height:1.15}
+.case .tx{font-size:15px;color:var(--soft);flex:1}.dk .case .tx{color:#bcd3e4}
+.case .go{font-size:13px;font-weight:500;color:var(--sea)}.dk .case .go{color:#9fd0f5}
+.vids{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.vid{display:block;text-decoration:none;color:inherit;border-radius:18px;overflow:hidden;background:#fff;color:var(--ink);box-shadow:0 10px 30px -18px #0a2a4366}
+.dk .vid{background:var(--deep2);color:#fff;box-shadow:none}
+.vid .th{position:relative;aspect-ratio:16/9;background:#0d2234 center/cover no-repeat}
+.vid .th::after{content:"▶";position:absolute;inset:0;margin:auto;width:56px;height:40px;border-radius:12px;background:#e2483de6;color:#fff;display:grid;place-items:center;font-size:18px}
+.vid p{margin:0;padding:12px 14px;font-weight:500;font-size:15px;line-height:1.45}
+.vid small{display:block;color:var(--soft);font-weight:300;font-size:13px}.dk .vid small{color:#9fbad0}
+.lib h3{margin:18px 0 10px;font-size:18px;color:var(--red)}
+.lib ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:6px 18px}
+.lib li a{display:flex;gap:10px;align-items:baseline;text-decoration:none;padding:8px 0;border-bottom:1px solid var(--line)}
+.lib li b{font-weight:500}.lib li span{color:var(--soft);font-size:14px}
+.lib li a:hover b{text-decoration:underline}
+.alt{display:none}.alt.on{display:block}
+/* chrome */
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:12px max(4vw,14px) max(12px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#0a2a43cc 45%);z-index:5;pointer-events:none}
+.bar>*{pointer-events:auto}
+.bar button{background:#ffffffe6;color:var(--deep);min-width:48px;font-weight:800}
+.bar .ct{color:#fff;font-size:14px;margin-right:auto;text-shadow:0 1px 4px #0008}
+.prog{position:fixed;left:0;top:0;height:4px;background:var(--red);z-index:6;transition:width .3s}
+#toc{position:fixed;inset:0;background:#061a2bf2;z-index:8;display:none;overflow:auto;padding:40px max(6vw,20px)}
+#toc.on{display:block}
+#toc ol{max-width:980px;margin:0 auto;padding:0;list-style:none;columns:2 340px;column-gap:24px}
+#toc li{break-inside:avoid;margin:0 0 6px}
+#toc li.h{color:#ff9d93;font-weight:800;margin-top:14px;font-size:15px}
+#toc button{width:100%;text-align:left;background:transparent;color:#fff;border-radius:12px;padding:8px 12px;min-height:40px;font-weight:300}
+#toc button:hover,#toc button[aria-current=true]{background:#ffffff1a}
+#toc .x{position:fixed;right:20px;top:16px;background:#fff;color:var(--deep);font-weight:800}
+#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:calc(100vw - 32px)}
+#toast.on{opacity:1}
+.deco{position:absolute;right:-6vw;bottom:-8vh;width:min(60vw,720px);pointer-events:none}
+@media(min-width:1200px){body{font-size:18px}.prompt pre{font-size:17.5px}.item p{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.prog,.meter i,#toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="prog" id="prog"></div>
+<main id="deck">
+
+<!-- ============ 오프닝 ============ -->
+<section class="s dk" data-t="표지" data-h="오프닝"><div class="in">
+ <svg class="deco" viewBox="0 0 720 420" aria-hidden="true"><path d="M0 300 C120 250 220 330 360 290 S600 230 720 270 L720 420 L0 420Z" fill="#0f3b5c"/><path d="M0 340 C140 300 260 370 400 335 S620 290 720 320 L720 420 L0 420Z" fill="#1f6fa3" opacity=".55"/><g fill="#f7f8f6"><rect x="430" y="60" width="190" height="250" rx="6"/><rect x="455" y="92" width="140" height="10" rx="5" fill="#121c26"/><rect x="455" y="122" width="120" height="34" rx="6" fill="#dbe8f1"/><rect x="455" y="172" width="140" height="7" rx="3" fill="#c4ccd3"/><rect x="455" y="190" width="110" height="7" rx="3" fill="#c4ccd3"/><rect x="455" y="208" width="130" height="7" rx="3" fill="#c4ccd3"/><rect x="455" y="226" width="90" height="7" rx="3" fill="#c4ccd3"/></g><ellipse cx="540" cy="250" rx="46" ry="20" fill="none" stroke="#e2483d" stroke-width="4" transform="rotate(-8 540 250)"/></svg>
+ <p class="ey">2026년 울진군 신규임용공무원 온보딩 교육 · 2일차 오후</p>
+ <h1>AI와 함께하는<br><span class="light">공문서 작성과 보고</span></h1>
+ <p class="lead">초안은 AI가, 판단과 결재는 내가. 오늘 오후는 설명보다 실습이 더 많습니다.</p>
+ <p class="src">2026. 12. 22.(화) 13:00~17:30 · 울진지역자활센터 2층 강의실 · → 방향키나 아래 버튼으로 넘기세요</p>
+</div></section>
+
+<section class="s dk" data-t="오늘의 흐름"><div class="in">
+ <p class="ey">오늘의 흐름 · 4시간 30분</p>
+ <h2>쓰고, 고치고, 말하고, 기획한다</h2>
+ <div class="tl">
+  <div><b>Part 1</b><span>AI와 함께하는 공문서 작성과 보고<small>180분</small></span></div>
+  <div><b>　실습 1</b><span>AI로 기안문 초안 쓰기</span></div>
+  <div><b>　실습 2</b><span>빨간펜 팀 대항전: 틀린 공문서 찾기<small>2인 1조 · 실시간 순위</small></span></div>
+  <div><b>　실습 3·4</b><span>1쪽 보고서와 1분 구두보고</span></div>
+  <div><b>Part 2</b><span>AI 정책기획: 울진군 현안 해결 프로젝트<small>90분 · 조별</small></span></div>
+ </div>
+</div></section>
+
+<section class="s md" data-t="이미 시작된 AI 행정"><div class="in">
+ <p class="ey">왜 지금 배우나 · 최신 사례</p>
+ <h2>옆 기관은 이미<br><span class="light">AI로 보고서를 씁니다</span></h2>
+ <div class="cases" data-cases="jn,jr,seoul,pc,nyj"></div>
+ <p class="src">카드를 누르면 기사·공식 자료 원문이 새 탭으로 열립니다.</p>
+</div></section>
+
+<section class="s" data-t="AI 도구 열기"><div class="in">
+ <p class="ey">준비 · 3분</p>
+ <h2>AI 도구를 새 탭에 열어 두세요</h2>
+ <div class="tools">
+  <a class="main" href="https://chatgpt.com" target="_blank" rel="noopener"><b>ChatGPT</b><span>오늘의 기본 도구 · 구글 계정으로 로그인</span></a>
+  <a href="https://gemini.google.com" target="_blank" rel="noopener"><b>Gemini</b><span>ChatGPT가 막히면 여기로</span></a>
+  <a href="https://claude.ai" target="_blank" rel="noopener"><b>Claude</b><span>긴 자료 요약, 문장 다듬기에 강함</span></a>
+ </div>
+ <div class="grid">
+  <div class="card"><h3>복사 버튼</h3><p>이 화면의 <b style="color:var(--red)">⧉ 복사</b> 버튼을 누르고 AI 입력창에 Ctrl+V 하면 됩니다.</p></div>
+  <div class="card"><h3>공용 노트북</h3><p>끝나면 반드시 로그아웃. 마지막 장에서 함께 합니다.</p></div>
+  <div class="card"><h3>업무 현장에서는</h3><p>기관이 허용한 도구와 내부 지침을 먼저 확인합니다.</p></div>
+ </div>
+</div></section>
+
+<section class="s md" data-t="AI에 넣어도 될까요?"><div class="in">
+ <p class="ey">보안 원칙 · 퀴즈 3분</p>
+ <div class="two top">
+  <div><h2>AI에 넣어도<br>될까요?</h2><p class="lead" style="margin-top:14px">여덟 가지 자료를 분류해 보세요. 원칙은 하나, <b>공개된 것만</b>.</p><p class="score" id="sortScore" style="margin-top:20px">0 / 8</p><div class="cases" data-cases="nis" style="margin-top:20px"></div></div>
+  <div class="sort" id="sort"></div>
+ </div>
+</div></section>
+
+<!-- ============ PART 1 ============ -->
+<section class="s rd" data-t="Part 1 표지" data-h="Part 1 · 공문서 작성과 보고"><div class="in">
+ <p class="part">Part 1</p>
+ <h2>AI와 함께하는<br>공문서 작성과 보고</h2>
+ <p class="lead">기안문 → 틀린 곳 찾기 → 보고서 → 1분 보고</p>
+</div></section>
+
+<section class="s" data-t="프롬프트 공식"><div class="in">
+ <p class="ey">워밍업 · 5분 <span class="tm" data-min="5"></span></p>
+ <h2>역할 + 상황 + 요청 + 형식</h2>
+ <div class="fields">
+  <div><label for="f_role">역할</label><input id="f_role" value="너는 울진군청 안전재난과 주무관이야"></div>
+  <div><label for="f_sit">상황</label><input id="f_sit" value="한파가 예보되어 독거노인 안전점검이 필요해"></div>
+  <div><label for="f_req">요청</label><input id="f_req" value="읍·면장에게 보낼 협조 요청 기안문을 써 줘"></div>
+  <div><label for="f_fmt">형식</label><input id="f_fmt" value="편람 기준, 항목 기호 1. 가. 1), 마크다운 기호 없이"></div>
+ </div>
+ <div class="vs">
+  <div class="prompt"><p class="lb">① 공식 없이</p><pre id="p_bad">한파 공문 써 줘</pre><button class="cp" data-copy="p_bad" type="button">복사</button></div>
+  <div class="prompt"><p class="lb">② 공식대로</p><pre id="p_warm"></pre><button class="cp" data-copy="p_warm" type="button">복사</button></div>
+ </div>
+ <p class="src">두 프롬프트를 각각 새 대화에 넣고 결과를 나란히 비교해 보세요.</p>
+</div></section>
+
+<section class="s md" data-t="공문서의 뼈대"><div class="in">
+ <p class="ey">공문서 기본</p>
+ <div class="two">
+  <div><h2>두문 · 본문 · 결문</h2><p class="lead" style="margin-top:14px">AI는 본문은 잘 쓰지만, 두문과 결문의 형식은 자주 틀립니다. 그래서 형식은 프롬프트에서 미리 못 박습니다.</p></div>
+  <div class="paperm" aria-label="기안문 구조 예시">
+   <div class="t">울 진 군</div>
+   <div class="z a"><i>두문</i>수신 각 읍·면장 (경유)</div>
+   <div class="z b"><i>본문</i>제목 동절기 한파 대비 취약계층 안전점검 협조 요청<br>1. 관련: 안전재난과-0000(2026. 12. 15.)<br>2. 한파에 대비하여 … 협조를 요청합니다.<br>　가. 기간: 2026. 12. 22.(화)~12. 31.(목)<br>　나. 제출: 12. 31.(목) 18:00까지<br><br>붙임 　점검 체크리스트 1부. 　끝.</div>
+   <div class="z c"><i>결문</i>울진군수 · 기안자 · 검토자 · 결재권자 · 시행 번호 · 공개 구분</div>
+   <p class="src" style="margin-top:8px">연습용 가상 문서</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="s" data-t="편람 표기 규칙"><div class="in">
+ <p class="ey">행정업무운영 편람 · AI가 자주 틀리는 곳</p>
+ <h2>이 여섯 가지는 AI에게 미리 알려 주세요</h2>
+ <div class="rules">
+  <div><b>날짜</b><p>2026. 12. 22.(화)<del>2026년 12월 22일</del></p></div>
+  <div><b>시각</b><p>18:00<del>오후 6시</del></p></div>
+  <div><b>금액</b><p>금3,000,000원(금삼백만원)</p></div>
+  <div><b>쌍점</b><p>기간: 앞은 붙이고 뒤는 한 칸</p></div>
+  <div><b>항목 기호</b><p>1. → 가. → 1) → 가) → (1) → (가)</p></div>
+  <div><b>끝 표시</b><p>붙임 있으면 붙임 끝에 「 끝.」</p></div>
+ </div>
+ <div class="prompt"><p class="lb">대화 맨 처음에 한 번 넣어 두면, 이후 답변이 규칙을 따릅니다</p><pre id="p_rule">앞으로 공문서를 쓸 때 다음 규칙을 지켜 줘.
+1. 날짜는 2026. 12. 22.(화) 형식, 시각은 18:00처럼 24시각제
+2. 금액은 금3,000,000원(금삼백만원) 형식
+3. 쌍점(:)은 앞은 붙이고 뒤는 한 칸 띄우기
+4. 항목 기호는 1. → 가. → 1) → 가) → (1) → (가) 순서
+5. 본문 끝(붙임이 있으면 붙임 끝)에 한 칸 띄우고 「끝.」
+6. **, # 같은 마크다운 기호와 인사말 없이 본문만
+알겠으면 "규칙 확인"이라고만 답해 줘.</pre><button class="cp" data-copy="p_rule" type="button">규칙 프롬프트 복사</button></div>
+</div></section>
+
+<section class="s dk" data-t="실습 1 · 기안문 초안"><div class="in">
+ <p class="ey">실습 1 · 15분 <span class="tm" data-min="15"></span></p>
+ <h2>AI로 기안문 초안 쓰기</h2>
+ <div class="fields">
+  <div><label for="d_dept">부서</label><input id="d_dept" value="안전재난과"></div>
+  <div><label for="d_to">받는 사람</label><input id="d_to" value="각 읍·면장"></div>
+  <div><label for="d_title">제목</label><input id="d_title" value="동절기 한파 대비 취약계층 안전점검 협조 요청"></div>
+  <div><label for="d_period">기간</label><input id="d_period" value="2026. 12. 22.(화)~12. 31.(목)"></div>
+  <div><label for="d_target">대상</label><input id="d_target" value="관내 독거노인 및 거동불편 어르신"></div>
+  <div><label for="d_attach">붙임 (없으면 비우기)</label><input id="d_attach" value="점검 체크리스트 1부"></div>
+ </div>
+ <div><label for="d_pts">꼭 들어갈 내용</label><textarea id="d_pts">난방기 작동과 화재 위험 확인, 한파쉼터 안내, 점검 결과는 12. 31.(목) 18:00까지 제출</textarea></div>
+ <div class="seg" role="group" aria-label="프롬프트 종류" id="docSeg"><button type="button" data-alt="docA" aria-pressed="true">빈칸으로 만들기</button><button type="button" data-alt="docB" aria-pressed="false">강사 표준 프롬프트</button></div>
+ <div class="prompt alt on" id="docA"><pre id="p_doc"></pre><button class="cp" data-copy="p_doc" type="button">프롬프트 복사</button></div>
+ <div class="prompt alt" id="docB"><pre id="p_doc2">너는 기초자치단체(울진군) 행정실무 10년 차 주무관이야.
+아래 내용으로 읍·면사무소 및 유관기관에 보낼 표준 공문서(기안문) 초안을 작성해 줘.
+- 제목: 동절기 한파 대비 취약계층 안전점검 협조 요청
+- 핵심 내용: 12월 말 한파특보 대비 독거노인·기초수급자 난방 상태 점검, 한파쉼터 개방 확인, 특이사항 발생 시 군청 복지정책과 즉시 보고
+- 형식: 1. 관련, 2. 추진배경, 3. 협조사항(가, 나, 다), 4. 행정사항(제출기한·담당자), '끝.' 포함
+- 주의: 임의의 전화번호나 예산 수치는 [확인 필요]로 비워 둬.</pre><button class="cp" data-copy="p_doc2" type="button">프롬프트 복사</button></div>
+</div></section>
+
+<section class="s" data-t="실습 1 · 고쳐 쓰기"><div class="in">
+ <p class="ey">실습 1 · 이어서</p>
+ <div class="two top">
+  <div><h2>한 번에 끝내지 말고<br><span class="light">이어서 고치세요</span></h2>
+   <p class="lead" style="margin-top:14px">같은 대화창에 아래 문장을 하나씩 보내 보세요. 누르면 바로 복사됩니다.</p>
+   <div class="card" style="margin-top:20px"><h3>한글(HWP)로 옮길 때</h3><p>편집 → <b>골라 붙이기</b> → 텍스트 형식. 표는 “표를 탭으로 구분된 텍스트로 줘”라고 요청하면 깔끔합니다.</p></div>
+   <div class="vids" data-vids="kordoc,fill30" style="margin-top:16px"></div>
+  </div>
+  <div class="chips" id="fix1" style="flex-direction:column;align-items:stretch"></div>
+ </div>
+</div></section>
+
+<section class="s dk" data-t="실습 2 · 빨간펜 팀 대항전"><div class="in">
+ <p class="ey">실습 2 · 20분 · 2인 1조</p>
+ <h2>빨간펜 팀 대항전<br><span class="light">AI 초안, 그대로 올려도 될까요?</span></h2>
+ <div class="game">
+  <div><b>3건</b>AI가 쓴 가상 기안문</div>
+  <div><b>21개</b>숨은 오류 (문서마다 7개)</div>
+  <div><b>+10 / −3</b>찾으면 / 헛짚으면</div>
+  <div><b>실시간</b>강사 화면 순위판</div>
+ </div>
+ <p class="lead">두 사람이 <b>노트북 한 대</b>로 함께 풉니다. 팀 번호와 두 사람 이름을 넣고 시작하세요. 인쇄 활동지는 옆에 두고 메모용으로 씁니다.</p>
+ <div class="row"><a class="cta r" id="playLink" href="/play" target="_blank" rel="noopener">게임 시작하기 →</a><span class="src" id="playUrl" style="font-size:16px;color:#bcd3e4"></span></div>
+</div></section>
+
+<section class="s md" data-t="AI 초안 점검표"><div class="in">
+ <p class="ey">실습 2 정리</p>
+ <div class="two top">
+  <div><h2>AI 초안,<br>여섯 군데만 보세요</h2><p class="lead" style="margin-top:14px">대항전에서 가장 많이 놓친 곳을 함께 확인합니다.</p>
+   <div class="prompt" style="margin-top:20px"><p class="lb">AI에게 스스로 점검시키기</p><pre id="p_chk">방금 쓴 기안문을 행정안전부 「행정업무운영 편람」 기준으로 점검해 줘. 날짜·시각 표기, 항목 기호 순서, 「끝.」 위치, 개인정보 포함 여부, 사실 확인이 필요한 내용, AI 말투(인사말, 마크다운 기호)를 표로 정리하고 고친 문장을 함께 줘.</pre><button class="cp" data-copy="p_chk" type="button">복사</button></div></div>
+  <div class="ck" id="ckDoc"></div>
+ </div>
+</div></section>
+
+<section class="s dk" data-t="보고서 5단계" data-h="Part 1 · 보고서"><div class="in">
+ <p class="ey">보고서 · 오늘의 지도</p>
+ <h2>AI 보고서 5단계</h2>
+ <div class="steps">
+  <div><i>1단계</i><b>자료</b><span>공개 자료만 넣기</span></div>
+  <div><i>2단계</i><b>뼈대</b><span>결론부터 1쪽 구조</span></div>
+  <div><i>3단계</i><b>초안</b><span>개조식으로 받기</span></div>
+  <div><i>4단계</i><b>검증</b><span>숫자·법령·요일 확인</span></div>
+  <div><i>5단계</i><b>보고</b><span>1분 구두보고</span></div>
+ </div>
+ <div class="two top"><div class="cases" data-cases="seoul,jr" style="grid-template-columns:1fr 1fr"></div><div class="vids" data-vids="cn"></div></div>
+</div></section>
+
+<section class="s" data-t="결론이 맨 위"><div class="in">
+ <p class="ey">2단계 · 뼈대</p>
+ <div class="two">
+  <div><h2>결론이 맨 위,<br><span class="light">근거는 아래로</span></h2>
+   <p class="lead" style="margin-top:16px">윗사람은 첫 세 줄로 판단합니다. AI에게도 이 순서를 먼저 알려 주세요.</p>
+   <div class="grid" style="margin-top:18px;grid-template-columns:repeat(3,minmax(0,1fr))"><div class="card"><h3>두괄식</h3>결론 먼저</div><div class="card"><h3>개조식</h3>~함, ~임</div><div class="card"><h3>출처</h3>숫자마다</div></div>
+  </div>
+  <div class="paperm" aria-label="1쪽 보고서 구조 예시">
+   <div class="t">동절기 한파 대비 취약계층 안전점검 계획</div>
+   <div class="sum"><span class="pill">요약</span> 12. 31.까지 독거노인 등 취약계층 방문 점검 완료 예정</div>
+   <p><b>□ 현황</b> 영하 10℃ 이하 한파 예보 (기상청)</p>
+   <p><b>□ 문제점</b> 난방기 화재·저체온 위험</p>
+   <p><b>□ 대책</b> 읍·면 합동 방문, 한파쉼터 안내</p>
+   <p><b>□ 건의</b> 읍·면 협조 공문 시행</p>
+   <p class="src" style="margin-top:10px">연습용 가상 내용</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="s dk" data-t="실습 3 · 1쪽 보고서"><div class="in">
+ <p class="ey">실습 3 · 15분 <span class="tm" data-min="15"></span></p>
+ <h2>긴 자료를 1쪽 보고서로</h2>
+ <p class="lead">울진군 누리집의 <b>공개 보도자료</b> 하나를 골라 프롬프트 아래에 붙여 넣으세요.</p>
+ <div class="fields">
+  <div><label for="a_topic">주제</label><input id="a_topic" value="동절기 한파 대비 취약계층 안전점검"></div>
+  <div><label for="a_to">보고 대상</label><select id="a_to"><option>과장님</option><option>국장님</option><option>부군수님</option><option>군수님</option></select></div>
+  <div><label for="a_len">분량</label><select id="a_len"><option>1쪽</option><option>반쪽</option><option>세 줄 요약</option></select></div>
+  <div><label for="a_tone">문체</label><select id="a_tone"><option>개조식(□, ○, -)</option><option>짧은 서술형</option></select></div>
+ </div>
+ <div class="prompt"><pre id="p_rep"></pre><button class="cp" data-copy="p_rep" type="button">프롬프트 복사</button></div>
+ <div class="chips" id="fix3"></div>
+</div></section>
+
+<section class="s md" data-t="서술형과 개조식"><div class="in">
+ <p class="ey">3단계 · 초안</p>
+ <div class="two top">
+  <div><h2>같은 내용,<br>다른 보고서</h2><p class="lead" style="margin-top:14px">서술형으로 받은 초안도 한마디로 바뀝니다.</p>
+   <div class="seg" role="group" aria-label="문체 보기" style="margin-top:20px"><button type="button" data-v="a" aria-pressed="true">서술형</button><button type="button" data-v="b" aria-pressed="false">개조식</button></div>
+   <div class="prompt" style="margin-top:18px"><pre id="p_gae">위 내용을 공문서 개조식으로 바꿔 줘. □ → ○ → - 순서로, 문장 끝은 ~함, ~임으로 끝내고 한 줄에 한 가지 내용만.</pre><button class="cp" data-copy="p_gae" type="button">복사</button></div></div>
+  <div class="sample" id="sample" aria-live="polite"></div>
+ </div>
+</div></section>
+
+<section class="s" data-t="AI 문장 판정"><div class="in">
+ <p class="ey">4단계 · 검증 · 퀴즈 3분</p>
+ <div class="two top">
+  <div><h2>AI가 쓴 문장,<br>믿어도 될까요?</h2><p class="lead" style="margin-top:14px">AI는 모르면 그럴듯하게 지어냅니다.</p><p class="score" id="vScore" style="margin-top:20px">0 / 5</p><div class="cases" data-cases="mpm" style="margin-top:20px"></div></div>
+  <div class="sort" id="vq"></div>
+ </div>
+</div></section>
+
+<section class="s dk" data-t="AI에게 먼저 의심시키기"><div class="in">
+ <p class="ey">4단계 · 검증</p>
+ <h2>AI에게 먼저 의심하게 하세요</h2>
+ <div class="prompt"><pre id="p_ver">네가 방금 쓴 보고서에서 사실 확인이 필요한 문장을 모두 골라 줘.
+각 문장마다 ① 내가 준 자료에 근거가 있는지 ② 없다면 어디서 확인해야 하는지(통계청, 국가법령정보센터, 군 누리집 등)를 표로 정리해 줘.
+근거가 없는 숫자와 법령은 [확인 필요]로 바꿔서 보고서를 다시 써 줘.</pre><button class="cp" data-copy="p_ver" type="button">프롬프트 복사</button></div>
+ <p class="lead">그래도 마지막 확인은 사람이 합니다. AI의 자기 점검도 틀릴 수 있습니다.</p>
+</div></section>
+
+<section class="s md" data-t="실습 4 · 1분 보고 대본"><div class="in">
+ <p class="ey">실습 4 · 15분 · 2인 1조</p>
+ <h2>결론 → 근거 → 요청, 1분</h2>
+ <div class="fields">
+  <div><label for="o_con">결론</label><input id="o_con" value="12. 31.까지 취약계층 점검을 마치겠습니다"></div>
+  <div><label for="o_r1">근거 1</label><input id="o_r1" value="영하 10℃ 이하 한파가 예보되었습니다"></div>
+  <div><label for="o_r2">근거 2</label><input id="o_r2" value="난방기 화재 위험이 큽니다"></div>
+  <div><label for="o_ask">요청</label><input id="o_ask" value="읍·면 협조 공문 시행을 결재해 주십시오"></div>
+ </div>
+ <div class="say" id="say"></div>
+ <div class="prompt"><p class="lb">ChatGPT와 Claude에 같은 프롬프트를 넣고 어느 대본이 더 말하기 좋은지 비교해 보세요</p><pre id="p_say">방금 작성한 공문서를 과장님께 결재 올리기 전, 자리에서 30초 안에 핵심만 말로 보고하는 '구두보고 스크립트'로 바꿔 줘. (결론→배경→협조요청→기한 순, 두괄식)</pre><button class="cp" data-copy="p_say" type="button">복사</button></div>
+</div></section>
+
+<section class="s dk" data-t="실습 4 · 역할극"><div class="in">
+ <p class="ey">실습 4 · 역할극</p>
+ <h2>“과장님, 1분만 보고드리겠습니다”</h2>
+ <div class="row clock"><b id="ck">1:00</b><button class="cp" style="--x:0" type="button" id="ckGo">시작</button><button type="button" id="ckRe" style="background:#ffffff1f;color:#fff">처음으로</button></div>
+ <p class="lead">한 명이 보고하면 과장 역이 질문 하나를 던집니다. 끝나면 역할을 바꿉니다.</p>
+ <div class="row"><button class="chip" id="qBtn" type="button" style="background:#fff;color:var(--deep);font-weight:800">과장님 질문 뽑기</button><p class="q" id="qOut" aria-live="polite"></p></div>
+</div></section>
+
+<!-- ============ PART 2 ============ -->
+<section class="s rd" data-t="Part 2 표지" data-h="Part 2 · 울진군 현안 프로젝트"><div class="in">
+ <p class="part">Part 2</p>
+ <h2>AI 정책기획<br>울진군 현안 해결 프로젝트</h2>
+ <p class="lead">조별로 현안 하나를 맡아, AI와 함께 1쪽 정책 기획안을 만들고 3분 발표합니다.</p>
+</div></section>
+
+<section class="s dk" data-t="공무원이 직접 만든 AI"><div class="in">
+ <p class="ey">Part 2 · 영감 얻기</p>
+ <h2>신규 주무관도 만들 수 있습니다</h2>
+ <div class="vids" data-vids="hs,gw,sisul"></div>
+ <div class="cases" data-cases="mois,klid"></div>
+</div></section>
+
+<section class="s" data-t="프로젝트 진행 방식"><div class="in">
+ <p class="ey">90분 진행 방식</p>
+ <h2>네 가지 역할, 다섯 단계</h2>
+ <div class="grid">
+  <div class="card"><h3>프롬프트 담당</h3><p>단계별 프롬프트를 AI에 보내고 이어서 묻기</p></div>
+  <div class="card"><h3>확인 담당</h3><p>AI가 낸 숫자·사례를 누리집과 통계로 확인</p></div>
+  <div class="card"><h3>정리 담당</h3><p>1쪽 기획안 칸 채우기</p></div>
+  <div class="card"><h3>발표 담당</h3><p>결론부터 3분 발표</p></div>
+ </div>
+ <div class="tl" style="--x:0">
+  <div style="background:var(--deep)"><b>10분</b><span style="color:#fff">조 편성, 주제 확인, 역할 나누기</span></div>
+  <div style="background:var(--deep)"><b>45분</b><span style="color:#fff">AI와 5단계 진행 → 1쪽 기획안</span></div>
+  <div style="background:var(--deep)"><b>30분</b><span style="color:#fff">조별 발표 3분 + 피드백 1분</span></div>
+ </div>
+</div></section>
+
+<section class="s dk" data-t="조별 5단계 프롬프트"><div class="in">
+ <p class="ey">조별 실습 · 45분 <span class="tm" data-min="45"></span></p>
+ <h2>우리 조 주제를 고르세요</h2>
+ <div class="teams" id="teams"></div>
+ <p class="topic" id="topicLine"></p>
+ <div class="stepbar" id="stepbar" role="group" aria-label="단계"></div>
+ <div class="prompt"><p class="lb" id="stepLb"></p><pre id="p_step"></pre><button class="cp" data-copy="p_step" type="button">프롬프트 복사</button></div>
+ <p class="src">단계 버튼을 차례로 눌러 같은 대화창에 이어서 보내세요. ‘0. 멘토 한 번에’는 전체 그림을 먼저 볼 때 씁니다.</p>
+ <h3 id="tcH" style="margin-top:8px">우리 주제와 닮은 실제 사례</h3>
+ <div class="cases" id="topicCases"></div>
+</div></section>
+
+<section class="s md" data-t="1쪽 기획안 채우기"><div class="in">
+ <p class="ey">조별 실습 · 정리</p>
+ <h2>1쪽 기획안 채우기</h2>
+ <div class="fields" id="canvas"></div>
+ <div class="prompt"><p class="lb">칸을 채우면 기획안이 됩니다. 복사해서 AI에 “공문서 개조식으로 다듬어 줘”라고 이어 보내세요.</p><pre id="p_plan"></pre><button class="cp" data-copy="p_plan" type="button">기획안 복사</button></div>
+</div></section>
+
+<section class="s rd" data-t="조별 발표"><div class="in">
+ <p class="ey">발표 · 조당 3분 + 피드백 1분 <span class="tm" data-min="3"></span></p>
+ <h2>이렇게 봅니다</h2>
+ <div class="big3" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+  <div><b>결론부터</b><p>첫 문장에 해결책</p></div>
+  <div><b>울진다운가</b><p>울진이라서 할 수 있는 것</p></div>
+  <div><b>할 수 있는가</b><p>예산·인력·기간이 현실적</p></div>
+  <div><b>확인했는가</b><p>AI가 낸 숫자와 사례 검증</p></div>
+ </div>
+</div></section>
+
+<!-- ============ 마무리 ============ -->
+<section class="s md" data-t="결재 전 체크리스트" data-h="마무리"><div class="in">
+ <p class="ey">결재 올리기 전에</p>
+ <div class="two top">
+  <div><h2>일곱 칸이 다 차면<br>올려도 됩니다</h2><div class="meter" style="margin-top:22px"><i id="meter"></i></div><p class="score" id="ckScore" style="margin-top:10px">0 / 7</p></div>
+  <div class="ck" id="ck7"></div>
+ </div>
+</div></section>
+
+<section class="s" data-t="참고 자료실" data-h="부록"><div class="in" style="justify-content:flex-start">
+ <p class="ey">부록 · 모든 링크는 새 탭으로 열립니다</p>
+ <h2>참고 자료실</h2>
+ <div class="lib" id="lib"></div>
+</div></section>
+
+<section class="s dk" data-t="마무리"><div class="in">
+ <p class="ey">마무리</p>
+ <h2>현업에서 바로 쓸 세 문장</h2>
+ <div class="big3">
+  <div><b>초안은 AI,<br>결재는 나</b></div>
+  <div><b>개인정보는<br>지우고 넣기</b></div>
+  <div><b>숫자·법령·요일은<br>꼭 확인</b></div>
+ </div>
+ <div class="card"><h3>나가기 전에</h3><p>ChatGPT · Gemini · Claude · 구글 계정 로그아웃 → 브라우저 창 모두 닫기</p></div>
+</div></section>
+
+</main>
+<nav class="bar" aria-label="장 넘기기"><span class="ct" id="ct">1</span><button type="button" id="tocBtn">목차</button><button type="button" id="prev" aria-label="이전 장">←</button><button type="button" id="next" aria-label="다음 장">→</button><button type="button" id="fs">전체 화면</button></nav>
+<div id="toc" role="dialog" aria-label="목차"><button class="x" type="button" id="tocX">닫기</button><ol id="tocList"></ol></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+/* ======= 실습 내용 (수정은 여기서) ======= */
+const SORT=[['군 누리집에 게시된 보도자료',1,'이미 공개된 자료라 괜찮습니다.'],['민원인 이름과 전화번호가 담긴 민원 내용',0,'개인정보입니다. 지우거나 넣지 않습니다.'],['「행정업무운영 편람」 내용',1,'공개된 규정입니다.'],['결재 전 내년도 예산안 초안',0,'공개 전 내부 자료입니다.'],['개인정보를 지운 가상 사례',1,'가상 예시는 괜찮습니다.'],['독거노인 지원 대상자 명단',0,'민감한 개인정보 묶음입니다.'],['통계청에 공개된 인구 통계',1,'공개 통계입니다.'],['내부 시스템 접속 비밀번호',0,'절대 넣지 않습니다.']];
+const FIX1=['더 짧게 줄여 줘','공문체로 더 딱딱하게 고쳐 줘','항목 기호를 1. 가. 1) 순서로 다시 맞춰 줘','표기 규칙(날짜, 시각, 끝 표시)에 틀린 곳이 있는지 점검해 줘','마크다운 기호를 모두 빼고 다시 써 줘','붙임 문서로 쓸 점검 체크리스트를 표로 만들어 줘'];
+const FIX3=['결론만 세 줄로 줄여 줘','현황 숫자에 출처를 붙여 줘','표로 정리해 줘','군수님 보고용으로 더 짧게','이 보고서를 1분 구두보고 대본으로 바꿔 줘'];
+const DOCCK=['날짜: 2026. 12. 22.(화)처럼 마침표와 띄어쓰기','시각: 18:00처럼 24시각제','항목 기호: 1. → 가. → 1) 순서','「끝.」: 붙임이 있으면 붙임 끝에','**, # 같은 기호와 AI 인사말이 없다','개인정보가 없고, 지명·법령·요일이 맞다'];
+const SAMPLE={a:'최근 기상청 발표에 따르면 이번 주부터 강한 한파가 예상되고 있으며, 이에 따라 우리 군에서도 독거노인 등 취약계층의 안전이 우려되는 상황이므로 읍·면과 협력하여 연말까지 방문 안전점검을 실시할 필요가 있다고 판단됩니다. 점검 시에는 난방기 작동 여부와 화재 위험을 확인하고 한파쉼터 위치도 안내할 계획입니다.',
+b:'□ 한파 대비 취약계층 안전점검 실시 (12. 22.~12. 31.)\n  ○ (배경) 영하 10℃ 이하 한파 예보 (기상청)\n  ○ (대상) 독거노인 등 취약계층\n  ○ (방법) 읍·면 합동 방문 점검\n    - 난방기 작동·화재 위험 확인\n    - 한파쉼터 위치 안내'};
+const VQ=[['울진군은 경상북도 동해안 북부에 있다.',1,'맞습니다.'],['울진군 인구는 약 15만 명이다.',0,'틀립니다. 47,030명(2022년 12월 말, 기획예산실 업무보고)입니다.'],['「농어촌 청년 정착 특별법」 제5조에 따라 지원한다.',0,'법령 이름과 조항은 국가법령정보센터에서 꼭 확인합니다. AI가 지어내는 경우가 많습니다.'],['2027년 1월 4일(화)부터 시행한다.',0,'틀립니다. 2027년 1월 4일은 월요일입니다.'],['후포항은 울진군에 있다.',1,'맞습니다.']];
+const QS=['그래서 언제까지 돼요?','예산은 얼마나 들어요?','다른 군은 어떻게 해요?','주민 반응은 어떨까요?','제일 큰 위험은 뭐예요?','한 줄로 다시 말해 볼래요?','이거 안 하면 어떻게 돼요?','누가 담당해요?'];
+const TOPICS=[['인구 감소와 청년 유출','청년 일자리, 정주 여건, 귀향·귀촌'],['고령화와 돌봄 공백','독거노인, 방문 돌봄, 의료 접근성'],['관광 활성화','금강송, 온천, 후포항, 대게'],['원전·수소 산업과 지역 상생','한울원전, 수소 산업, 주민 소득'],['산불 등 재난 대응 체계','산불 예방, 대피, 복구'],['어촌·농촌 소득과 활력','어업인 고령화, 특산물, 6차 산업']];
+const STEPS=[
+ ['멘토 한 번에',(t,h,n)=>`너는 지방자치단체 정책기획 전문가이자 울진군 신임 주무관의 멘토야.
+우리 조의 주제는 ${'①②③④⑤⑥'[n-1]} ${t}(관련 키워드: ${h})야.
+1) 현재 울진군과 유사 지자체에서 겪는 핵심 문제점 3가지
+2) 생성형 AI·스마트 기술을 접목한 현실적인 해결 아이디어 3가지 (신규 주무관이 제안할 수 있는 소규모 시범사업 수준)
+3) 예상되는 부작용이나 보안·예산 한계와 보완책
+을 개조식(□, ○, -) 보고서 형태로 정리해 줘.`],
+ ['현황 파악',(t,h)=>`울진군(경상북도, 인구 4만 명대 군 지역)의 '${t}' 현황을 정리해 줘. 관련 키워드: ${h}. 숫자에는 출처를 붙이고, 확실하지 않은 숫자는 [확인 필요]로 표시해 줘. 마크다운 기호 없이.`],
+ ['원인 분석',(t)=>`'${t}' 문제의 원인을 주민, 행정, 환경 세 관점으로 나눠 다섯 가지 들어 줘. 울진처럼 인구가 적고 고령화된 군 지역의 특성을 반영해 줘.`],
+ ['아이디어',(t)=>`다른 지자체의 실제 사례를 참고해서 울진군이 할 수 있는 '${t}' 해결 아이디어 10개를 표로 정리해 줘. 열: 아이디어, 대상, 기대효과, 예산 규모(상·중·하), 난이도. 사례에는 지자체 이름을 밝혀 줘.`],
+ ['사실 확인',()=>`위 답변에 나온 사례와 숫자 중에서 사실 확인이 필요한 것을 모두 골라 목록으로 줘. 각각 어디서 확인하면 되는지도 알려 줘.`],
+ ['기획안',(t)=>`우리 조가 고른 아이디어는 [여기에 아이디어]야. 이걸로 '${t}' 해결을 위한 1쪽 정책 기획안을 개조식으로 써 줘: 제목, 추진배경, 현황, 추진내용, 기대효과, 추진일정. 마크다운 기호 없이.`]
+];
+const CANVAS=[['c_title','제목','누구를 위한 무엇인지 한 줄로'],['c_now','현황','숫자 두세 개와 출처'],['c_cause','원인','가장 큰 원인 하나'],['c_idea','해결 아이디어','울진이라서 가능한 것'],['c_effect','기대효과','누가, 얼마나 좋아지는지'],['c_ai','AI 활용과 검증','어디에 AI를 썼고 무엇을 확인했는지']];
+const CK7=['결론이 첫 줄에 있다','숫자마다 출처가 있다','법령·지명·요일을 확인했다','개인정보가 없다','개조식, 편람 표기(날짜·시각)를 지켰다','**, # 같은 기호를 지웠다','1분 안에 말할 수 있다'];
+
+const CASES={
+ jn:{cat:1,org:'전남광주통합특별시',st:'보고서 2시간 → 10분',tx:'AI 도구 60종 개발, 예산 정리 20분 → 1분',url:'https://www.mk.co.kr/news/politics/12234498',src:'매일경제'},
+ jr:{cat:1,org:'서울 중랑구',st:'1시간 → 3분',tx:"AI 주무관 '글주임'이 인사말씀·보도자료·카드뉴스 초안",url:'https://search.newspim.com/news/view/20261103000567',src:'뉴스핌'},
+ seoul:{cat:1,org:'서울시',st:'직원 63% 일상 활용',tx:"'서울AI챗'으로 보고서 3~4시간 → 1시간",url:'https://www.yna.co.kr/view/AKR20260115041800004',src:'연합뉴스'},
+ nyj:{cat:1,org:'남양주시',st:'HWPX 공문 자동화',tx:"자체 AI 행정시스템 '냅(NAP)'으로 표준서식 공문서 작성",url:'https://www.nyj.go.kr/www/selectBbsNttView.do?bbsNo=320&key=2498&nttNo=546777&pageIndex=22&pageUnit=10&searchCnd=all',src:'남양주시'},
+ pc:{cat:1,org:'경기 포천시',st:'AI 3종을 한곳에',tx:"업무비서 '포비'로 ChatGPT·Gemini·Claude 통합 활용",url:'https://www.yna.co.kr/view/AKR20261125082400060',src:'연합뉴스'},
+ uj_drone:{cat:2,org:'울진군',st:'불법소각 50%↓',tx:'산불·재난 무인 드론 스테이션',url:'https://newspim.com/news/view/20260311000487',src:'뉴스핌',t:[5]},
+ uj_care:{cat:2,org:'울진군',st:'만족도 97.3%',tx:'AI·IoT 어르신 건강관리',url:'https://www.pressian.com/pages/articles/2025121114120454549',src:'프레시안',t:[2]},
+ uj_care2:{cat:2,org:'울진군',st:'울진형 스마트돌봄',tx:'돌봄 공백을 기술로 메우는 지역 모델',url:'https://www.newsro.kr/articles/1693534',src:'뉴스로',t:[2]},
+ gb_fire:{cat:2,org:'경상북도',st:'피해면적 600분의 1',tx:'AI 열화상·드론으로 산불 화선 추적',url:'https://www.dkitnews.com/480035',src:'대경IT뉴스',t:[5]},
+ gb_patrol:{cat:2,org:'경북경찰청 · 울진',st:'농촌 24시간 순찰',tx:'AI 드론 순찰 사업 19.8억 원 규모',url:'http://www.uljinnews.co.kr/news/articleView.html?idxno=71882',src:'울진뉴스',t:[6,2]},
+ mois_e:{cat:2,org:'행안부 공감e가득',st:'강진·제주·울산',tx:'스마트 낚시관광, 드론 방제, 외국인 AI 플랫폼',url:'https://zdnet.co.kr/view/?no=20251119170714',src:'지디넷코리아',t:[3,6,1]},
+ cn:{cat:2,org:'충청남도',st:'AI 기본사회 7대 전략',tx:'수요응답 콜버스, AI 관광비서, AI 도민비서',url:'http://chungnam.go.kr/governor/bbs/B0000092/view.do?menuNo=600009&nttId=2185527',src:'충청남도',t:[1,3,4]},
+ mpm:{cat:3,org:'인사혁신처',st:'환각·출처불명 11건 적발',tx:'「생성형 AI 활용 지침」 · 보고서 환각은 환수 대상',url:'https://www.mpm.go.kr/mpm/comm/newsPress/newsPressRelease/?boardId=bbs_0000000000000029&cntId=4270&mode=view',src:'인사혁신처'},
+ nis:{cat:3,org:'국가정보원',st:'15개 위협 · 30개 대책',tx:'「국가·공공기관 AI보안 가이드북」',url:'https://www.aikorea.go.kr/ai_policy/policy_resources_view.html?num=144',src:'국가AI전략'},
+ mois:{cat:3,org:'행안부 · NIA',st:'AI 정부 서비스 16선',tx:'「2026 AI 정부 서비스 사례집」 PDF',url:'https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000015&nttId=124688',src:'행정안전부',t:[4]},
+ klid:{cat:3,org:'한국지역정보개발원',st:'지자체 사례 50여 건',tx:'「지자체를 위한 생성형 AI 활용 서비스 사례집」',url:'https://www.fnnews.com/news/202602031034176083',src:'파이낸셜뉴스',t:[4]},
+ guide:{cat:3,org:'행정안전부',st:'도입 5단계 표준',tx:'「공공부문 AI 도입·활용 가이드」 · RAG 우선 전략',url:'https://www.mois.go.kr/frt/bbs/type010/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000008&nttId=126757',src:'행정안전부'}
+};
+const VIDS={
+ kordoc:{id:'LW8FMoOFfMo',t:'한글 파일 클로드로 읽고 쓰기 (kordoc)',d:'3분 3초'},
+ fill30:{id:'4_It40OYhz4',t:'AI 공문 채우기 5가지 30번 테스트',d:'5분 11초'},
+ hs:{id:'0hul3VYdxCY',t:"화성시 주무관이 만든 '위생신고 도우미'",d:'공무원 바이브코딩'},
+ gw:{id:'PXWEzOZ-EkU',t:"강원도 전국 최초 'AI 당직원' 도입",d:'민원·당직 업무'},
+ sisul:{id:'nql5Anu4vwU',t:'서울시설공단 직원 AI 학습동아리 6팀',d:'현장 개선 사례'},
+ cn:{id:'xdBvHR2bucU',t:'충남도 공무원 AI 실무 교육 현장',d:'보고서 작성 시연'}
+};
+const CATN={1:'공문서·보고서·행정 혁신 사례',2:'울진군 현안 연계 · 지역 문제해결 사례',3:'공식 보고서 · 보안 및 윤리 가이드라인'};
+
+/* ======= 공통 ======= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const val=id=>$(id).value.trim();
+const KEY='uljin-deck-v1';let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+function copy(text,btn){
+  const ok=()=>{toast('복사했습니다. AI 입력창에 붙여 넣으세요 (Ctrl+V)');if(btn){btn.classList.add('done');setTimeout(()=>btn.classList.remove('done'),1500)}};
+  const fb=()=>{const a=document.createElement('textarea');a.value=text;document.body.appendChild(a);a.select();let d=false;try{d=document.execCommand('copy')}catch(e){}a.remove();d?ok():toast('복사가 막혔습니다. 글을 드래그해서 Ctrl+C 하세요')};
+  try{navigator.clipboard.writeText(text).then(ok,fb)}catch(e){fb()}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b){copy($(b.dataset.copy).textContent,b);return}const c=e.target.closest('[data-text]');if(c)copy(c.dataset.text,c)});
+const chips=(id,arr)=>{$(id).innerHTML=arr.map(t=>`<button class="chip" type="button" data-text="${esc(t)}">⧉ ${esc(t)}</button>`).join('')};
+/* inputs persist */
+document.querySelectorAll('input[id]:not([type=checkbox]),select[id],textarea[id]').forEach(el=>{if(store['f_'+el.id]!=null)el.value=store['f_'+el.id];el.addEventListener('input',()=>{store['f_'+el.id]=el.value;save();render()})});
+
+/* ======= 슬라이드 이동 ======= */
+const deck=$('deck'),S=[...document.querySelectorAll('.s')];
+S.forEach((s,i)=>s.id='s'+(i+1));
+let cur=-1;
+const go=i=>{i=Math.max(0,Math.min(S.length-1,i));deck.scrollTo({left:i*deck.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+function mark(){const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i===cur)return;cur=i;$('ct').textContent=`${i+1} / ${S.length} · ${S[i].dataset.t}`;$('prog').style.width=`${(i+1)/S.length*100}%`;history.replaceState(null,'','#'+S[i].id)}
+deck.addEventListener('scroll',()=>requestAnimationFrame(mark));
+$('prev').addEventListener('click',()=>go(cur-1));$('next').addEventListener('click',()=>go(cur+1));
+document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='Escape')$('toc').classList.remove('on');if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}});
+$('fs').addEventListener('click',()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>toast('전체 화면을 열 수 없습니다'))}catch(e){}});
+$('tocList').innerHTML=S.map((s,i)=>(s.dataset.h?`<li class="h">${esc(s.dataset.h)}</li>`:'')+`<li><button type="button" data-go="${i}">${i+1}. ${esc(s.dataset.t)}</button></li>`).join('');
+$('tocBtn').addEventListener('click',()=>{$('toc').classList.add('on');$('tocList').querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-current',String(+b.dataset.go===cur)))});
+$('tocX').addEventListener('click',()=>$('toc').classList.remove('on'));
+$('tocList').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;$('toc').classList.remove('on');deck.scrollLeft=+b.dataset.go*deck.clientWidth;mark()});
+function fromHash(){const i=S.findIndex(s=>'#'+s.id===location.hash);if(i>=0)deck.scrollLeft=i*deck.clientWidth;mark()}
+window.addEventListener('hashchange',fromHash);
+new ResizeObserver(()=>{if(cur>=0)deck.scrollLeft=cur*deck.clientWidth}).observe(deck);
+
+/* ======= 타이머 ======= */
+document.querySelectorAll('.tm[data-min]').forEach(el=>{
+  const tot=+el.dataset.min*60;let left=tot,iv=null;
+  el.innerHTML='<b></b><button type="button">시작</button><button type="button" aria-label="타이머 처음으로">↺</button>';
+  const [b,go1,re]=el.children;const show=()=>{b.textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;el.classList.toggle('end',left===0)};
+  go1.addEventListener('click',()=>{if(iv){clearInterval(iv);iv=null;go1.textContent='계속';return}if(!left)left=tot;iv=setInterval(()=>{left--;show();if(left<=0){clearInterval(iv);iv=null;go1.textContent='시작';toast('시간이 끝났습니다')}},1000);go1.textContent='멈춤'});
+  re.addEventListener('click',()=>{clearInterval(iv);iv=null;left=tot;go1.textContent='시작';show()});show();
+});
+
+/* ======= 퀴즈 ======= */
+function quiz(box,scoreEl,data,labels){
+  const ans={};
+  const draw=()=>{$(box).innerHTML=data.map(([t,a,why],i)=>{const g=ans[i];const cls=g==null?'':(g===a?'good':'bad');return `<div class="item ${cls}"><p>${esc(t)}</p><button type="button" data-i="${i}" data-a="1">${labels[0]}</button><button type="button" data-i="${i}" data-a="0">${labels[1]}</button>${g==null?'':`<span class="fb">${g===a?'정답':'다시 보세요'} · ${esc(why)}</span>`}</div>`}).join('');
+    $(scoreEl).textContent=`${Object.entries(ans).filter(([i,g])=>data[i][1]===g).length} / ${data.length}`};
+  $(box).addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;ans[b.dataset.i]=+b.dataset.a;draw()});draw();
+}
+quiz('sort','sortScore',SORT,['넣어도 됨','넣으면 안 됨']);
+quiz('vq','vScore',VQ.map(([t,a,w])=>[`“${t}”`,a,w]),['믿어도 됨','확인 필요']);
+
+/* ======= 체크리스트 ======= */
+$('ckDoc').innerHTML=DOCCK.map((t,i)=>`<label><input type="checkbox">${esc(t)}</label>`).join('');
+$('ck7').innerHTML=CK7.map(t=>`<label><input type="checkbox">${esc(t)}</label>`).join('');
+$('ck7').addEventListener('change',()=>{const n=$('ck7').querySelectorAll('input:checked').length;$('ckScore').textContent=`${n} / ${CK7.length}`;$('meter').style.width=`${n/CK7.length*100}%`;if(n===CK7.length)toast('결재 올려도 좋습니다')});
+chips('fix1',FIX1);chips('fix3',FIX3);
+
+/* ======= 서술형/개조식 ======= */
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('sample').textContent=SAMPLE[b.dataset.v]});
+$('sample').textContent=SAMPLE.a;
+
+/* ======= 1분 보고 ======= */
+let left=60,iv=null;
+const showCk=()=>{$('ck').textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;$('ck').style.color=left===0?'#ff9d93':''};
+$('ckGo').addEventListener('click',()=>{if(iv){clearInterval(iv);iv=null;$('ckGo').textContent='계속';return}if(!left)left=60;iv=setInterval(()=>{left--;showCk();if(left<=0){clearInterval(iv);iv=null;$('ckGo').textContent='시작';toast('1분 끝!')}},1000);$('ckGo').textContent='멈춤'});
+$('ckRe').addEventListener('click',()=>{clearInterval(iv);iv=null;left=60;$('ckGo').textContent='시작';showCk()});
+$('qBtn').addEventListener('click',()=>{$('qOut').textContent=`“${QS[Math.floor(Math.random()*QS.length)]}”`});
+
+/* ======= 조별 프로젝트 ======= */
+$('teams').innerHTML=TOPICS.map((t,i)=>`<button type="button" data-team="${i+1}" aria-pressed="false">${i+1}조</button>`).join('');
+$('stepbar').innerHTML=STEPS.map((s,i)=>`<button type="button" data-st="${i}" aria-pressed="false">${i}. ${s[0]}</button>`).join('');
+$('teams').addEventListener('click',e=>{const b=e.target.closest('[data-team]');if(!b)return;store.team=+b.dataset.team;save();render()});
+$('stepbar').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;store.step=+b.dataset.st;save();render()});
+$('canvas').innerHTML=CANVAS.map(([id,l,ph])=>`<div><label for="${id}">${l}</label><textarea id="${id}" placeholder="${ph}"></textarea></div>`).join('');
+CANVAS.forEach(([id])=>{const el=$(id);if(store['f_'+id]!=null)el.value=store['f_'+id];el.addEventListener('input',()=>{store['f_'+id]=el.value;save();render()})});
+
+/* ======= 프롬프트 만들기 ======= */
+function render(){
+  $('p_warm').textContent=`${val('f_role')}. ${val('f_sit')}. ${val('f_req')}. 형식: ${val('f_fmt')}.`;
+  const at=val('d_attach');
+  $('p_doc').textContent=`너는 울진군청 ${val('d_dept')} 주무관이야. ${val('d_to')}에게 보내는 협조 요청 기안문을 써 줘.
+- 제목: ${val('d_title')}
+- 기간: ${val('d_period')}
+- 대상: ${val('d_target')}
+- 꼭 들어갈 내용: ${val('d_pts')}
+- 붙임: ${at||'없음'}
+작성 규칙:
+- 행정안전부 「행정업무운영 편람」 기준 (두문, 본문, 결문)
+- 항목 기호는 1. → 가. → 1) 순서
+- 날짜는 2026. 12. 22.(화), 시각은 18:00 형식
+- ${at?'붙임 끝에':'본문 끝에'} 한 칸 띄우고 「끝.」
+- 마크다운 기호(**, #) 없이 일반 텍스트로
+- 개인정보는 넣지 말고, 확실하지 않은 내용은 [확인 필요]로 표시`;
+  $('p_rep').textContent=`너는 울진군청 주무관이야. 아래 자료를 ${val('a_to')}께 드릴 ${val('a_len')} 보고서로 정리해 줘. 주제: ${val('a_topic')}
+- 결론을 맨 앞에 세 줄로, 그다음 현황 → 문제점 → 대책 → 건의 순서
+- 문체: ${val('a_tone')}, 마크다운 기호 없이
+- 숫자는 자료에 있는 것만 쓰고, 모르는 것은 [확인 필요]로 표시
+- 날짜는 2026. 12. 22.(화), 시각은 18:00 형식
+
+[여기에 공개 자료 붙여 넣기]`;
+  const c=s=>s.replace(/[.。]$/,'');
+  $('say').textContent=`과장님, 보고드리겠습니다. 결론부터 말씀드리면 ${c(val('o_con'))}. 이유는 두 가지입니다. 첫째, ${c(val('o_r1'))}. 둘째, ${c(val('o_r2'))}. ${c(val('o_ask'))}.`;
+  const n=store.team||0,st=store.step||0;
+  document.querySelectorAll('#teams button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.team===n)));
+  document.querySelectorAll('#stepbar button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.st===st)));
+  if(n){const [t,h]=TOPICS[n-1];$('topicLine').textContent=`${n}조 · ${t}`;$('stepLb').textContent=st?`${st}단계 · ${STEPS[st][0]}`:'0단계 · 멘토 한 번에 (전체 그림 먼저)';$('p_step').textContent=STEPS[st][1](t,h,n)}
+  const tc=n?Object.keys(CASES).filter(k=>(CASES[k].t||[]).includes(n)):[];
+  $('topicCases').innerHTML=tc.map(caseCard).join('');$('tcH').hidden=!tc.length;
+  if(!n){$('topicLine').textContent='먼저 우리 조를 고르세요';$('stepLb').textContent='';$('p_step').textContent='조를 고르면 프롬프트가 나타납니다.'}
+  const topic=n?TOPICS[n-1][0]:'';
+  $('p_plan').textContent=`[울진군 현안 해결 정책 기획안]${n?` ${n}조 · ${topic}`:''}
+제목: ${val('c_title')}
+현황: ${val('c_now')}
+원인: ${val('c_cause')}
+해결 아이디어: ${val('c_idea')}
+기대효과: ${val('c_effect')}
+AI 활용과 검증: ${val('c_ai')}`;
+}
+const caseCard=k=>{const c=CASES[k];return `<a class="case" href="${c.url}" target="_blank" rel="noopener"><span class="org">${esc(c.org)}</span><span class="st">${esc(c.st)}</span><span class="tx">${esc(c.tx)}</span><span class="go">원문 보기 · ${esc(c.src)} ↗</span></a>`};
+const vidCard=k=>{const v=VIDS[k];return `<a class="vid" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener"><span class="th" style="background-image:url(https://i.ytimg.com/vi/${v.id}/hqdefault.jpg)"></span><p>${esc(v.t)}<small>YouTube · ${esc(v.d)}</small></p></a>`};
+document.querySelectorAll('[data-cases]').forEach(el=>el.innerHTML=el.dataset.cases.split(',').map(caseCard).join(''));
+document.querySelectorAll('[data-vids]').forEach(el=>el.innerHTML=el.dataset.vids.split(',').map(vidCard).join(''));
+$('lib').innerHTML=[1,2,3].map(n=>`<h3>${n}. ${CATN[n]}</h3><ul>${Object.values(CASES).filter(c=>c.cat===n).map(c=>`<li><a href="${c.url}" target="_blank" rel="noopener"><b>${esc(c.org)}</b><span>${esc(c.tx)} · ${esc(c.st)}</span></a></li>`).join('')}</ul>`).join('')+`<h3>4. 강의 중 보여 주기 좋은 영상</h3><ul>${Object.values(VIDS).map(v=>`<li><a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener"><b>${esc(v.t)}</b><span>YouTube · ${esc(v.d)}</span></a></li>`).join('')}</ul>`;
+document.getElementById('docSeg').addEventListener('click',e=>{const b=e.target.closest('[data-alt]');if(!b)return;document.querySelectorAll('#docSeg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));['docA','docB'].forEach(id=>$(id).classList.toggle('on',id===b.dataset.alt))});
+render();showCk();
+const play=location.origin.startsWith('http')?location.origin+'/play':'/play';
+$('playUrl').textContent=play.replace(/^https?:\/\//,'');
+requestAnimationFrame(fromHash);
+}
+</script>
+</body>
+</html>

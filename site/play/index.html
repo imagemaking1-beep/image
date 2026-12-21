@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>빨간펜 팀 대항전</title>
+<meta name="claude:search" content="AI가 쓴 공문서(기안문) 초안에서 틀린 곳을 클릭해 빨간펜으로 고치는 교육용 틀린그림찾기 게임의 팀 대항 버전입니다. 2인 1조 팀이 점수 코드를 받고, 강사용 순위판에 코드를 넣으면 팀 순위와 진행 상황이 막대로 보입니다. 날짜·시각·금액 표기, 항목 기호, 끝·붙임 표시, 개인정보 보안, AI 환각, AI 말투 흔적을 찾습니다. 하얀 공문서 종이가 짙은 바다색 책상 위에 놓인 모양이며, 3개 문서 라운드와 타이머, 점수, 힌트, 정답 해설이 있습니다. 공무원 교육, 공문서 작성 실습, 오류 찾기 퀴즈.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Nanum+Pen+Script&family=Noto+Serif+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#0e3a5b,#061a29);--sea2:light-dark(#0a2c46,#04131f);--paper:light-dark(#fff,#ecebe7);--ink:#16181b;--muted:#5d6872;--line:#d6dbe0;--red:#d7263d;--pine:#2f6b4f;--sun:#ffd166}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--sea);color:#fff;font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:0;padding:0 18px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+header{padding:20px max(4vw,16px) 0;max-width:1240px;margin:auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 6px;font-weight:700}
+.sub{margin:0;color:#cfe0ec;font-size:16px}
+.hud{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 0;padding:12px 0;border-top:1px solid #ffffff2e}
+.hud div{background:var(--sea2);border-radius:10px;padding:6px 14px;font-size:14px;color:#cfe0ec}
+.hud b{display:block;font-size:22px;color:#fff;line-height:1.2}
+.hud .t.low b{color:var(--sun)}
+#hint{background:var(--sun);color:#222;font-weight:700}
+.sync{margin-left:auto;font-size:14px;padding:6px 12px;border-radius:99px;background:#ffffff1f;color:#cfe0ec;align-self:center}.sync.ok{background:#2f6b4f;color:#fff}.sync.bad{background:var(--sun);color:#222}
+.codeb{background:#fff;color:var(--sea);font-weight:700;margin-left:auto}
+.code{font:700 clamp(40px,8vw,64px)/1 "IBM Plex Sans KR",sans-serif;letter-spacing:.06em;color:var(--sea);background:#eef4f8;border-radius:12px;padding:16px 20px;text-align:center;margin:10px 0 14px}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;max-width:420px}
+.names input{margin:6px 0 16px}
+#board{display:none;max-width:1240px;margin:auto;padding:8px max(4vw,16px) 40px}
+body.board main{display:none}body.board #board{display:block}body.board .hud{display:none}
+.bd{background:#fff;color:var(--ink);border-radius:14px;padding:clamp(16px,3vw,28px)}
+.bform{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:18px}
+.bform label{display:block}
+.bform input,.bform select{margin:6px 0 0;max-width:220px;display:block;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;min-height:44px;background:#fff;color:var(--ink)}
+.rank{display:grid;grid-template-columns:3em minmax(0,1.3fr) minmax(0,2fr) 5em;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);font-size:18px}
+.rank .no{font-size:28px;font-weight:700;color:var(--red)}
+.rank .tm b{display:block;font-size:20px}
+.rank .tm span{font-size:14px;color:var(--muted)}
+.rank .pt{font-size:30px;font-weight:700;text-align:right}
+.rank .bar{height:18px;background:#eef1f4;border-radius:9px;overflow:hidden}
+.rank .bar i{display:block;height:100%;background:var(--red)}
+.rank small{font-size:13px;color:var(--muted)}
+@media(max-width:600px){.rank{grid-template-columns:2.2em minmax(0,1fr) 4em}.rank .bw{grid-column:2/4}}
+#hint:disabled{opacity:.45;cursor:default}
+main{max-width:1240px;margin:auto;padding:8px max(4vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+#paper{background:var(--paper);color:var(--ink);border-radius:4px;padding:clamp(20px,4vw,48px) clamp(16px,4vw,52px);box-shadow:0 18px 0 -8px #00000033,0 2px 30px #0005;font:16px/1.85 "Noto Serif KR",serif;position:relative}
+#paper .stamp{position:absolute;top:18px;right:18px;font:13px/1.3 "IBM Plex Sans KR",sans-serif;color:var(--muted);text-align:right}
+.org{text-align:center;font-size:clamp(24px,4vw,32px);font-weight:700;letter-spacing:.35em;margin:8px 0 22px}
+.m{display:flex;gap:14px}.m .l{flex:none;width:3.6em;font-weight:700}
+.m.b{font-weight:700}
+.rule{border:0;border-top:2px solid var(--ink);margin:12px 0 14px}
+.p{margin:2px 0}
+.sig{text-align:center;font-size:clamp(22px,3.6vw,28px);font-weight:700;letter-spacing:.4em;margin:28px 0 16px}
+.foot{border-top:2px solid var(--ink);padding-top:10px;font:14px/1.7 "IBM Plex Sans KR",sans-serif;color:#3b444c}
+.ok,.er{cursor:pointer;border-radius:4px;transition:background .15s}
+.ok:hover,.er:hover{background:#d7263d14}
+.er.found{cursor:default;text-decoration:line-through 2px var(--red);outline:2px solid var(--red);outline-offset:1px;border-radius:999px;padding:0 3px}
+.er.found:hover{background:none}
+ins{font-family:"Nanum Pen Script",cursive;color:var(--red);font-size:1.45em;text-decoration:none;margin:0 4px;line-height:1}
+.er.missed{background:#ffd16688;outline:2px dashed #b07d00;border-radius:4px}
+.hint{animation:hl 1s ease-in-out 4}
+@keyframes hl{50%{background:#ffd166}}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@media(prefers-reduced-motion:reduce){.hint,.shake{animation:none}.hint{background:#ffd166}}
+aside{background:var(--sea2);border-radius:12px;padding:18px;position:sticky;top:16px}
+@media(max-width:900px){aside{position:static}}
+aside h2{font-size:18px;margin:0 0 4px}
+aside .s{color:#cfe0ec;font-size:14px;margin:0 0 12px}
+.memo{background:#fff;color:var(--ink);border-radius:8px;padding:12px 14px;margin:0 0 10px;font-size:14px;line-height:1.55}
+.memo del{color:var(--muted)}
+.memo ins{font-size:1.5em}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:6px;padding:1px 8px;margin-bottom:4px;color:#fff}
+.c-mark{background:#0b6e99}.c-item{background:#6b4fa0}.c-end{background:#8a5a00}.c-sec{background:var(--red)}.c-fact{background:#b23a8a}.c-ai{background:#3c4a57}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.empty{color:#9fb6c7;font-size:14px;border:1px dashed #ffffff40;border-radius:8px;padding:14px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:10px;max-width:min(560px,calc(100vw - 32px));font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#toast.on{opacity:1}
+.ov{position:fixed;inset:0;background:#031420cc;display:none;align-items:flex-start;justify-content:center;padding:24px 16px;overflow-y:auto;z-index:10}
+.ov.on{display:flex}
+.box{background:#fff;color:var(--ink);border-radius:14px;padding:clamp(20px,4vw,36px);width:min(720px,100%);margin:auto}
+.box h2{font-size:clamp(26px,4vw,36px);line-height:1.1;margin:0 0 10px}
+.box p{margin:0 0 12px}
+.go{background:var(--red);color:#fff;font-weight:700;font-size:17px;padding:0 26px}
+.ghost{background:#eef1f4;color:var(--ink)}
+.teams{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.teams button{background:#eef1f4;color:var(--ink);min-width:64px}
+.teams button[aria-pressed=true]{background:var(--sea);color:#fff}
+label{font-weight:600;font-size:15px}
+input{font:inherit;font-size:16px;width:100%;max-width:320px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:6px 0 16px;display:block}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 18px;padding:0;list-style:none}
+.rules li{background:#f3f5f7;border-radius:10px;padding:10px 12px;font-size:14px}
+.rules b{display:block;font-size:20px;color:var(--red)}
+.big{font-size:clamp(56px,10vw,88px);font-weight:700;line-height:1;color:var(--red);margin:6px 0}
+.bars{margin:10px 0 18px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.bar span{height:14px;background:#eef1f4;border-radius:7px;overflow:hidden;display:block}
+.bar i{display:block;height:100%;background:var(--red)}
+.rv{border-top:1px solid var(--line);padding:10px 0;font-size:14px}
+.rv .st{font-weight:700}
+.rv .no{color:#b07d00}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.note{font-size:13px;color:var(--muted);margin-top:16px}
+</style>
+</head>
+<body>
+<header>
+  <h1>빨간펜 팀 대항전</h1>
+  <p class="sub">AI가 써 준 기안문 초안입니다. 틀린 곳을 클릭해서 빨간펜으로 고치세요.</p>
+  <div class="hud">
+    <div>문서<b id="hRound">1 / 3</b></div>
+    <div class="t" id="hTimeBox">남은 시간<b id="hTime">5:00</b></div>
+    <div>점수<b id="hScore">0</b></div>
+    <div>찾은 오류<b id="hFound">0 / 7</b></div>
+    <span id="sync" class="sync" aria-live="polite">순위판 연결 중</span>
+    <button id="hint" type="button">힌트 (3)</button>
+  </div>
+</header>
+<main>
+  <article id="paper" aria-label="검토할 공문서"></article>
+  <aside>
+    <h2>검토 메모</h2>
+    <p class="s">찾은 오류와 바른 표기가 여기에 쌓입니다.</p>
+    <div class="legend" id="legend"></div>
+    <div id="memos"></div>
+  </aside>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div class="ov" id="ovStart">
+  <div class="box">
+    <h2>팀 대항전: AI 초안, 그대로 올려도 될까요?</h2>
+    <p>AI가 만든 기안문 3건에 오류가 7개씩 숨어 있습니다. 표기 규칙, 개인정보, 사실 확인, AI 말투 흔적까지 찾아보세요.</p>
+    <label>우리 팀 번호 (2인 1조)</label>
+    <div class="teams" id="teams"></div>
+    <div class="names"><div><label for="nm">팀원 1</label><input id="nm" maxlength="6" placeholder="이름" autocomplete="off"></div><div><label for="nm2">팀원 2</label><input id="nm2" maxlength="6" placeholder="이름" autocomplete="off"></div></div>
+    <ul class="rules">
+      <li><b>+10</b>오류를 찾으면</li>
+      <li><b>−3</b>맞는 곳을 누르면</li>
+      <li><b>−5</b>힌트를 쓰면 (3회)</li>
+      <li><b>+α</b>모두 찾으면 남은 시간 보너스</li>
+    </ul>
+    <button class="go" id="bStart" type="button">검토 시작</button>
+    <p class="note"><b>노트북 한 대에서 두 사람이 함께</b> 풉니다. 점수는 강사 화면 순위판에 실시간으로 올라갑니다.</p>
+    <p class="note">문서는 연습용 가상 문서입니다. 실제 울진군 문서가 아니며, 인명·연락처는 모두 가짜입니다.</p>
+  </div>
+</div>
+
+
+<div class="ov" id="ovRound"><div class="box" id="roundBox"></div></div>
+<div class="ov" id="ovEnd"><div class="box" id="endBox"></div></div>
+
+<script>
+{
+const CATS={mark:'날짜·시각·금액 표기',item:'항목·구조',end:'끝·붙임',sec:'정보보안',fact:'사실 확인(환각)',ai:'AI 흔적'};
+const SECS=300;
+
+const DOCS=[
+{title:'동절기 한파 대비 취약계층 안전점검 협조 요청',lines:[
+ {k:'org',p:['울 진 군']},
+ {k:'m',l:'수신',p:['수신자 참조']},
+ {k:'m',l:'(경유)',p:[]},
+ {k:'m',l:'제목',b:1,p:['동절기 한파 대비 취약계층 안전점검 협조 요청']},
+ {k:'hr'},
+ {i:0,p:[{n:'1. 관련: 경상북도 ○○과-4521(2026. 12. 1.)',note:'관련 문서는 「기관 부서-번호(시행일)」 형식으로 적습니다. 맞는 표기입니다.'}]},
+ {i:0,p:['2. 기상청 예보에 따라 ',{t:'강원특별자치도 울진군',fix:'경상북도 울진군',cat:'fact',why:'울진군은 1963년부터 경상북도 소속입니다. AI는 옛 자료나 비슷한 정보를 섞어 그럴듯하게 틀립니다(환각).'},' 지역에 영하 10℃ 이하의 한파가 예상됨에 따라, 독거노인 등 취약계층 안전점검을 아래와 같이 실시하오니 협조하여 주시기 바랍니다.']},
+ {i:1,p:['가. 점검기간: ',{t:'2026.12.22~12.31',fix:'2026. 12. 22.(화)~12. 31.(목)',cat:'mark',why:'날짜는 연·월·일 뒤에 마침표를 찍고 한 칸씩 띄웁니다. 요일은 괄호 안에 붙여 씁니다.'}]},
+ {i:1,p:['나. 점검대상: 관내 독거노인 및 거동불편 어르신 312명']},
+ {i:1,p:['다. 점검내용']},
+ {i:2,p:[{n:'1) 난방기 작동 상태 및 화재 위험 요소',note:'「가.」 아래 하위 항목은 「1)」이 맞습니다. 순서는 1. → 가. → 1) → 가) → (1) → (가)입니다.'}]},
+ {i:2,p:['2) 한파쉼터 위치 안내 및 비상연락망 확인']},
+ {i:1,p:['라. 우선 점검 대상: ',{t:'김○○(1941. 3. 2.생, 010-5555-1234, ○○면 ○○리 12)',fix:'붙임 1 명단 참조',cat:'sec',why:'생년월일·연락처·주소 같은 개인정보는 본문에 쓰지 않습니다. 명단은 별도 붙임(비공개)으로 관리하고, AI에도 입력하지 않습니다.'},' 등 고위험 가구']},
+ {i:0,p:['3. 협조사항']},
+ {i:1,p:[{t:'가)',fix:'가.',cat:'item',why:'「1.」 바로 아래 둘째 단계는 「가.」입니다. 「가)」는 넷째 단계 기호입니다.'},' 읍·면별로 점검 결과를 취합하여 제출']},
+ {i:1,p:['나. 제출기한: 2026. 12. 31.(목) ',{t:'오후 6시',fix:'18:00',cat:'mark',why:'시각은 24시각제로 쓰고, 시와 분은 쌍점(:)으로 구분합니다.'},'까지 ',{t:'끝.',fix:'(붙임 뒤로 옮김)',cat:'end',why:'붙임이 있으면 「끝.」은 본문 뒤가 아니라 마지막 붙임 뒤에 한 칸 띄우고 씁니다.'}]},
+ {i:0,p:['붙임  1. 읍·면별 점검 대상자 명단 1부.']},
+ {i:2,p:['2. 안전점검 체크리스트 1부.']},
+ {i:0,p:[{t:'도움이 되셨길 바랍니다! 필요하시면 체크리스트도 만들어 드릴게요.',fix:'(삭제)',cat:'ai',why:'AI 답변의 인사말이 그대로 붙어 있습니다. 복사해 온 글의 앞뒤에 남은 AI 말투를 꼭 지웁니다.'}]},
+ {k:'sig',p:['울 진 군 수']},
+ {k:'foot',f:['기안자 주무관 ○○○ · 검토자 팀장 ○○○ · 결재권자 과장 ○○○','시행 안전재난과-0000(2026. 12. 15.) · 접수','우 ○○○○○ 경상북도 울진군 울진읍 ○○로 ○○','전화 054-555-0100 · 전송 054-555-0101 · 부분공개(6)']}
+]},
+{title:'「2027 울진 청년 정책 아이디어 공모전」 개최 알림',lines:[
+ {k:'org',p:['울 진 군']},
+ {k:'m',l:'수신',p:['수신자 참조']},
+ {k:'m',l:'(경유)',p:[]},
+ {k:'m',l:'제목',b:1,p:['「2027 울진 청년 정책 아이디어 공모전」 개최 알림']},
+ {k:'hr'},
+ {i:0,p:['1. 관련: ',{t:'「청년정책 아이디어 공모 지원법」 제7조',fix:'실제 근거 확인 후 기재(예: 「청년기본법」)',cat:'fact',why:'존재하지 않는 법령입니다. AI는 법령 이름과 조항 번호를 지어내기도 합니다. 국가법령정보센터에서 반드시 확인합니다.'}]},
+ {i:0,p:['2. 우리 군은 인구가 ',{t:'15만 명',fix:'약 4만 7천 명',cat:'fact',why:'울진군 주민 수는 47,030명(2022년 12월 말, 기획예산실 업무보고)입니다. AI가 말한 통계는 군 자료·통계청 같은 출처에서 직접 확인합니다.'},' 수준으로 줄고 청년 유출이 이어지고 있어, 청년의 눈으로 정책 아이디어를 발굴하고자 아래와 같이 공모전을 개최하오니 관내 청년이 참여할 수 있도록 적극 홍보하여 주시기 바랍니다.']},
+ {i:1,p:['가. 응모자격: 울진군에 거주하거나 생활하는 만 19~39세 청년']},
+ {i:1,p:['나. 접수기간: 2027. 1. 4.',{t:'(화)',fix:'(월)',cat:'fact',why:'2027년 1월 4일은 월요일입니다. AI는 요일을 자주 틀리니 달력으로 확인합니다.'},{n:'~1. 29.(금)',note:'2027년 1월 29일은 금요일이 맞습니다.'}]},
+ {i:1,p:['다. ',{t:'접수방법 :',fix:'접수방법:',cat:'mark',why:'쌍점(:)은 앞말에 붙여 쓰고 뒤를 한 칸 띄웁니다.'},' 전자우편 또는 방문 접수']},
+ {i:1,p:['라. 시상: 총 ',{t:'300만원',fix:'금3,000,000원(금삼백만원)',cat:'mark',why:'금액은 아라비아 숫자로 쓰고, 괄호 안에 한글로 함께 적습니다.'},'(대상 1팀, 우수 2팀, 장려 3팀)']},
+ {i:0,p:['3. 협조사항']},
+ {i:1,p:['가. 읍·면 게시판 및 청년단체 안내']},
+ {i:1,p:['나. ',{t:'**※ 중요: 홍보 실적은 1. 15.까지 반드시 회신**',fix:'※ 홍보 실적은 2027. 1. 15.(금)까지 회신',cat:'ai',why:'「**」는 AI 답변의 굵은 글씨 표시(마크다운)입니다. 한글에 붙여 넣으면 기호가 그대로 남습니다.'}]},
+ {i:0,p:['4. 공모작 심사 시 ',{t:'응모자 성명·연락처가 담긴 응모서를 ChatGPT에 입력하여 요약·평가할 예정',fix:'개인정보를 지운 뒤 기관이 허용한 도구로만 검토할 예정',cat:'sec',why:'개인정보가 담긴 문서를 외부 생성형 AI에 넣으면 안 됩니다. 꼭 써야 하면 이름·연락처를 지우고 기관이 허용한 도구를 씁니다.'},'이오니 참고하시기 바랍니다. ',{n:'끝.',note:'붙임이 없으면 본문 마지막에 한 칸 띄우고 「끝.」을 씁니다. 맞는 표기입니다.'}]},
+ {k:'sig',p:['울 진 군 수']},
+ {k:'foot',f:['기안자 주무관 ○○○ · 검토자 팀장 ○○○ · 결재권자 기획예산실장 ○○○','시행 기획예산실-0000(2026. 12. 21.) · 접수','우 ○○○○○ 경상북도 울진군 울진읍 ○○로 ○○','전화 054-555-0200 · 전송 054-555-0201 · 대국민공개']}
+]},
+{title:'2027년 시무식 개최 계획',lines:[
+ {k:'org',p:['울 진 군']},
+ {k:'m',l:'수신',p:[{t:'울진군청 전 직원 여러분께',fix:'내부결재',cat:'item',why:'내부에서 결재만 받는 문서는 수신란에 「내부결재」라고 씁니다.'}]},
+ {k:'m',l:'(경유)',p:[]},
+ {k:'m',l:'제목',b:1,p:['2027년 시무식 개최 계획']},
+ {k:'hr'},
+ {i:0,p:[{t:'가.',fix:'1.',cat:'item',why:'첫째 항목 기호는 「1.」입니다. 「가.」는 둘째 단계입니다.'},' 목적: 2027년 새해를 맞아 군정 목표를 공유하고 공직자의 각오를 다지고자 함']},
+ {i:0,p:['2. 행사개요']},
+ {i:1,p:['가. 일시: ',{n:'2027. 1. 4.(월)',note:'2027년 1월 4일은 월요일이고, 날짜 표기도 맞습니다.'},' ',{t:'오전 9:30',fix:'09:30',cat:'mark',why:'24시각제를 쓰고 「오전·오후」는 쓰지 않습니다.'}]},
+ {i:1,p:['나. 장소: 울진군청 대회의실']},
+ {i:1,p:['다. 참석: 군수, 부군수, 실·과·소장 및 직원 등 약 300명']},
+ {i:1,p:['라. 주관: ',{t:'[담당 부서명]',fix:'총무과',cat:'ai',why:'AI가 만든 빈칸 틀이 채워지지 않고 남았습니다. 대괄호 자리 표시는 결재 올리기 전에 모두 채웁니다.'}]},
+ {i:0,p:['3. 소요예산: ',{t:'1,200,000원(일금일백이십만원)',fix:'금1,200,000원(금일백이십만원)',cat:'mark',why:'금액 앞에 「금」을 붙이고, 한글 금액도 「금○○원」으로 적습니다.'}]},
+ {i:0,p:['4. 참석자 관리: ',{t:'참석자 명단(주민등록번호 포함)을 부서별로 취합',fix:'참석자 명단(부서·직급·성명)을 부서별로 취합',cat:'sec',why:'주민등록번호는 법령 근거 없이 모을 수 없는 고유식별정보입니다. 꼭 필요한 항목만 받습니다.'}]},
+ {i:0,p:['5. 행사 순서 등 세부 사항은 붙임과 같이 추진하고자 합니다.']},
+ {i:0,p:[{t:'※ 첨부파일: 시무식_순서(안).hwp',fix:'붙임  시무식 순서(안) 1부.  끝.',cat:'end',why:'본문 다음 줄에 「붙임」을 쓰고 한 칸 띄워 이름과 수량을 적습니다. 마지막에 한 칸 띄우고 「끝.」을 씁니다.'}]},
+ {k:'foot',f:['기안자 주무관 ○○○ · 검토자 팀장 ○○○ · 결재권자 과장 ○○○','시행 총무과-0000(2026. 12. 28.) · 접수','전화 054-555-0300 · 비공개(5)']}
+]}
+];
+
+/* assign ids */
+const ERR=[],NOTE=[];
+DOCS.forEach((d,r)=>{d.errs=[];d.lines.forEach(l=>(l.p||[]).forEach(x=>{if(x&&x.t){x.id=ERR.length;x.r=r;ERR.push(x);d.errs.push(x)}else if(x&&x.n){x.nid=NOTE.length;NOTE.push(x)}}))});
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S, timer=null;
+
+function fresh(){return{phase:'start',team:0,name:'',name2:'',round:0,score:0,found:[],missed:[],misses:0,hints:3,time:SECS,bonus:[]}}
+
+function part(x){
+  if(typeof x==='string')return `<span class="ok">${esc(x)}</span>`;
+  if(x.n!=null)return `<span class="ok" data-n="${x.nid}">${esc(x.n)}</span>`;
+  const f=S.found.includes(x.id), m=S.missed.includes(x.id);
+  return `<span class="er${f?' found':''}${m?' missed':''}" data-id="${x.id}">${esc(x.t)}</span>${f||m?`<ins>${esc(x.fix)}</ins>`:''}`;
+}
+function line(l){
+  const ps=(l.p||[]).map(part).join('');
+  if(l.k==='org')return `<div class="org">${ps}</div>`;
+  if(l.k==='m')return `<div class="m${l.b?' b':''}"><span class="l">${esc(l.l)}</span><span>${ps}</span></div>`;
+  if(l.k==='hr')return '<hr class="rule">';
+  if(l.k==='sig')return `<div class="sig">${ps}</div>`;
+  if(l.k==='foot')return `<div class="foot">${l.f.map(esc).join('<br>')}</div>`;
+  return `<div class="p" style="padding-left:${(l.i||0)*1.3}em">${ps}</div>`;
+}
+function drawPaper(){
+  const d=DOCS[S.round];
+  $('#paper').innerHTML=`<div class="stamp">연습용 가상 문서<br>AI 초안 ${S.round+1}</div>`+d.lines.map(line).join('');
+}
+function memo(e){
+  return `<div class="memo"><span class="tag c-${e.cat}">${CATS[e.cat]}</span><div><del>${esc(e.t)}</del> → <ins>${esc(e.fix)}</ins></div><div>${esc(e.why)}</div></div>`;
+}
+function drawSide(){
+  const d=DOCS[S.round];
+  const f=d.errs.filter(e=>S.found.includes(e.id));
+  $('#memos').innerHTML=f.length?f.slice().reverse().map(memo).join(''):'<div class="empty">아직 찾은 오류가 없습니다. 수상한 곳을 눌러 보세요.</div>';
+}
+function drawHud(){
+  const d=DOCS[S.round];
+  $('#hRound').textContent=`${S.round+1} / ${DOCS.length}`;
+  $('#hScore').textContent=S.score;
+  $('#hFound').textContent=`${d.errs.filter(e=>S.found.includes(e.id)).length} / ${d.errs.length}`;
+  const m=Math.floor(S.time/60),s=S.time%60;
+  $('#hTime').textContent=`${m}:${String(s).padStart(2,'0')}`;
+  $('#hTimeBox').classList.toggle('low',S.time<=60);
+  $('#hint').textContent=`힌트 (${S.hints})`;
+  $('#hint').disabled=S.hints<1||S.phase!=='play';
+}
+function drawAll(){drawPaper();drawSide();drawHud()}
+
+let tt;
+function toast(msg,ms){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),ms||3200)}
+
+function tick(){
+  if(S.phase!=='play')return;
+  S.time=Math.max(0,S.time-1);drawHud();
+  if(S.time===0)endRound();
+}
+function startTimer(){clearInterval(timer);timer=setInterval(tick,1000)}
+
+function endRound(){
+  clearInterval(timer);
+  const d=DOCS[S.round];
+  const left=d.errs.filter(e=>!S.found.includes(e.id));
+  const b=left.length?0:Math.floor(S.time/10);
+  S.score+=b;S.bonus[S.round]=b;
+  left.forEach(e=>{if(!S.missed.includes(e.id))S.missed.push(e.id)});
+  S.phase='round';drawAll();
+  const last=S.round===DOCS.length-1;
+  $('#roundBox').innerHTML=`<h2>문서 ${S.round+1} 검토 끝</h2>
+   <p>${d.errs.length}개 중 <b>${d.errs.length-left.length}개</b>를 찾았습니다.${b?` 시간 보너스 <b>+${b}점</b>!`:''} 현재 점수 <b>${S.score}점</b></p>
+   ${d.errs.map(e=>`<div class="rv"><span class="tag c-${e.cat}">${CATS[e.cat]}</span> <span class="st ${S.found.includes(e.id)?'':'no'}">${S.found.includes(e.id)?'찾음':'놓침'}</span><div><del>${esc(e.t)}</del> → <ins>${esc(e.fix)}</ins></div><div>${esc(e.why)}</div></div>`).join('')}
+   <div class="row"><button class="go" id="bNext" type="button">${last?'최종 결과 보기':'다음 문서'}</button><button class="ghost" id="bLook" type="button">문서 다시 보기</button></div>`;
+  $('#ovRound').classList.add('on');
+  $('#bNext').focus();
+}
+function nextRound(){
+  $('#ovRound').classList.remove('on');
+  if(S.round===DOCS.length-1){S.phase='end';showEnd();return}
+  S.round++;S.time=SECS;S.phase='play';drawAll();startTimer();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function showEnd(){
+  const tot=ERR.length,f=S.found.length;
+  const bars=Object.keys(CATS).map(c=>{const all=ERR.filter(e=>e.cat===c),g=all.filter(e=>S.found.includes(e.id)).length;return `<div class="bar"><b>${CATS[c]}</b><span><i style="width:${all.length?g/all.length*100:0}%"></i></span>${g} / ${all.length}</div>`}).join('');
+  const weak=Object.keys(CATS).map(c=>{const all=ERR.filter(e=>e.cat===c);return[c,all.filter(e=>S.found.includes(e.id)).length/all.length]}).sort((a,b)=>a[1]-b[1])[0];
+  $('#endBox').innerHTML=`<h2>${S.team?S.team+'팀 ':''}${esc([S.name,S.name2].filter(Boolean).join('·'))} 최종 점수</h2>
+   <div class="big">${S.score}점</div>
+   <p>점수가 강사 순위판에 올라갔습니다.</p>
+   <p>오류 ${tot}개 중 <b>${f}개</b> 발견 · 헛짚기 ${S.misses}번 · 힌트 ${3-S.hints}번 사용</p>
+   <div class="bars">${bars}</div>
+   <p>${weak[1]<1?`더 연습할 분야: <b>${CATS[weak[0]]}</b>`:'모든 분야를 다 찾았습니다. 이대로 결재 올려도 되겠습니다.'}</p>
+   <p>AI 초안은 <b>출발점</b>일 뿐입니다. 표기 규칙, 사실, 개인정보는 결재 전에 사람이 꼭 확인합니다.</p>
+   <div class="row"><button class="ghost" id="bAll" type="button">정답 전체 보기</button><button class="go" id="bAgain" type="button">처음부터 다시</button></div>
+   <div id="allAns"></div>`;
+  $('#ovEnd').classList.add('on');drawHud();
+}
+
+function click(ev){
+  if(S.phase!=='play')return;
+  const er=ev.target.closest('.er'),ok=ev.target.closest('.ok');
+  if(er){
+    const id=+er.dataset.id;if(S.found.includes(id))return;
+    S.found.push(id);S.score+=10;drawAll();
+    const e=ERR[id];toast(`+10 ${CATS[e.cat]}: ${e.fix}`);
+    if(DOCS[S.round].errs.every(x=>S.found.includes(x.id)))setTimeout(endRound,700);
+  }else if(ok){
+    S.misses++;S.score-=3;drawHud();
+    ok.classList.remove('shake');void ok.offsetWidth;ok.classList.add('shake');
+    const n=ok.dataset.n;
+    toast(n!=null?`−3 ${NOTE[+n].note}`:'−3 이 부분은 규정에 맞습니다.');
+  }
+}
+function hint(){
+  if(S.hints<1||S.phase!=='play')return;
+  const left=DOCS[S.round].errs.filter(e=>!S.found.includes(e.id));
+  if(!left.length)return;
+  const e=left[Math.floor(Math.random()*left.length)];
+  S.hints--;S.score-=5;drawHud();
+  const el=document.querySelector(`.er[data-id="${e.id}"]`);
+  const ln=el.closest('.p,.m,div');
+  ln.classList.remove('hint');void ln.offsetWidth;ln.classList.add('hint');
+  ln.scrollIntoView({block:'center',behavior:'smooth'});
+  toast(`힌트: 반짝이는 줄에 「${CATS[e.cat]}」 오류가 있습니다. (−5)`);
+}
+
+function start(data){
+  S=Object.assign(fresh(),data&&data.phase?data:{});
+  $('#legend').innerHTML=Object.keys(CATS).map(c=>`<span class="tag c-${c}">${CATS[c]}</span>`).join('');
+  $('#teams').innerHTML=Array.from({length:20},(_,i)=>i+1).map(n=>`<button type="button" data-t="${n}" aria-pressed="${S.team===n}">${n}팀</button>`).join('');
+  $('#nm2').value=S.name2||'';
+  $('#nm').value=S.name;
+  drawAll();
+  if(S.phase==='start')$('#ovStart').classList.add('on');
+  else if(S.phase==='play')startTimer();
+  else if(S.phase==='round'){S.phase='play';S.time=Math.max(S.time,1);endRound()}
+  else if(S.phase==='end')showEnd();
+}
+
+$('#paper').addEventListener('click',click);
+$('#hint').addEventListener('click',hint);
+$('#teams').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.team=+b.dataset.t;document.querySelectorAll('#teams button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+let warned=0;
+$('#bStart').addEventListener('click',async()=>{
+  if(!S.team){toast('먼저 팀 번호를 골라 주세요.');return}
+  if(warned!==S.team){const n=await taken(S.team);if(n){warned=S.team;toast(`${S.team}팀은 이미 「${n}」 팀이 쓰고 있습니다. 우리 팀이 맞으면 한 번 더 누르세요.`,6000);return}}
+  S.name=$('#nm').value.trim();S.name2=$('#nm2').value.trim();S.phase='play';S.time=SECS;
+  $('#ovStart').classList.remove('on');drawAll();startTimer();
+});
+$('#roundBox').addEventListener('click',e=>{
+  if(e.target.id==='bNext')nextRound();
+  if(e.target.id==='bLook'){$('#ovRound').classList.remove('on');toast('문서를 다 보셨으면 아래 버튼을 눌러 계속하세요.');showResume()}
+});
+function showResume(){
+  let b=$('#bResume');
+  if(!b){b=document.createElement('button');b.id='bResume';b.type='button';b.className='go';b.style.cssText='position:fixed;right:16px;bottom:16px;z-index:9';document.body.appendChild(b);b.addEventListener('click',()=>{b.remove();$('#ovRound').classList.add('on')})}
+  b.textContent='결과로 돌아가기';
+}
+$('#endBox').addEventListener('click',e=>{
+  if(e.target.id==='bAgain'){$('#ovEnd').classList.remove('on');const t=S.team,n=S.name,n2=S.name2;S=fresh();S.team=t;S.name=n;S.name2=n2;start(S)}
+  if(e.target.id==='bAll'){
+    $('#allAns').innerHTML=DOCS.map((d,r)=>`<h3>문서 ${r+1}. ${esc(d.title)}</h3>`+d.errs.map(e=>`<div class="rv"><span class="tag c-${e.cat}">${CATS[e.cat]}</span> <span class="st ${S.found.includes(e.id)?'':'no'}">${S.found.includes(e.id)?'찾음':'놓침'}</span><div><del>${esc(e.t)}</del> → <ins>${esc(e.fix)}</ins></div><div>${esc(e.why)}</div></div>`).join('')).join('');
+    e.target.remove();
+  }
+});
+
+/* live sync */
+const SB='https://pagfantrzcrbibtljday.supabase.co/rest/v1/rp_scores',KEY='sb_publishable_cgHwxi_0Yg-T46bybQeQcQ_tupMhUjn';
+const H={'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'};
+const LS='redpen-play-v1';
+let sT=null,sBusy=false,sAgain=false;
+function setSync(c,t){const e=$('#sync');e.className='sync '+c;e.textContent=t}
+function sync(){clearTimeout(sT);sT=setTimeout(push,300);try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+async function push(){
+  if(!S.team||S.phase==='start')return;
+  if(sBusy){sAgain=true;return}sBusy=true;
+  const body={room:'uljin',team:S.team,names:[S.name,S.name2].filter(Boolean).join('·').slice(0,40),score:Math.max(-300,Math.min(1000,S.score)),found:S.found.length,doc:S.phase==='end'?4:S.round+1,done:S.phase==='end',updated_at:new Date().toISOString()};
+  try{const r=await fetch(SB+'?on_conflict=room,team',{method:'POST',headers:{...H,'Prefer':'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(body)});
+    if(!r.ok)throw 0;setSync('ok',`${S.team}팀 · 순위판 반영됨`)}
+  catch(e){setSync('bad','연결 끊김 · 자동 재시도');clearTimeout(sT);sT=setTimeout(push,4000)}
+  sBusy=false;if(sAgain){sAgain=false;push()}
+}
+async function taken(t){try{const r=await fetch(`${SB}?room=eq.uljin&team=eq.${t}&select=names`,{headers:H});const j=await r.json();return j[0]?j[0].names||'이름 없음':null}catch(e){return null}}
+new MutationObserver(sync).observe(document.getElementById('hScore'),{childList:true,characterData:true,subtree:true});
+new MutationObserver(sync).observe(document.getElementById('hRound'),{childList:true,characterData:true,subtree:true});
+new MutationObserver(()=>{if(S.phase==='end')sync()}).observe(document.getElementById('ovEnd'),{attributes:true});
+setInterval(()=>{if(S&&S.phase!=='start')push()},30000);
+let saved={};try{saved=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){}
+start(saved);if(S.phase!=='start')push();
+}
+</script>
+</body>
+</html>
