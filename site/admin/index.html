@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>강사 대시보드 · 빨간펜 팀 대항전</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;800&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#07213a;--deep2:#0d3050;--ink:#fff;--soft:#9fbad0;--red:#e2483d;--gold:#ffc94a;--silver:#d9e2ea;--bronze:#e7a06b;--ok:#3ccf8e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#174b75 0,transparent 60%),var(--deep);color:var(--ink);font:18px/1.5 "Noto Sans KR",system-ui,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 18px;font-size:15px;font-weight:500}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1500px;margin:auto;padding:28px max(3vw,16px) 40px}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;margin-bottom:22px}
+h1{margin:0;font-size:clamp(28px,3.4vw,46px);font-weight:800;line-height:1.1}
+h1 small{display:block;font-size:16px;font-weight:500;color:var(--red);margin-bottom:6px}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:15px;color:var(--soft)}
+.live i{width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 #3ccf8e99;animation:pulse 1.6s infinite}
+.live.bad i{background:var(--gold);animation:none}
+@keyframes pulse{70%{box-shadow:0 0 0 10px #3ccf8e00}100%{box-shadow:0 0 0 0 #3ccf8e00}}
+.stats{display:flex;gap:10px;margin-left:auto;flex-wrap:wrap}
+.stats div{background:#ffffff12;border-radius:14px;padding:8px 16px;font-size:14px;color:var(--soft)}
+.stats b{display:block;font-size:26px;color:#fff;line-height:1.2}
+.top5{display:grid;grid-template-columns:1.35fr 1.15fr 1.15fr 1fr 1fr;gap:14px;align-items:end}
+@media(max-width:1000px){.top5{grid-template-columns:1fr 1fr}.top5 .c:first-child{grid-column:1/-1}}
+.c{position:relative;border-radius:24px;padding:22px 22px 20px;background:var(--deep2);overflow:hidden;transition:transform .4s}
+.c.r1{background:linear-gradient(160deg,#ffd66e,#e9a91c);color:#2a1d00;min-height:300px}
+.c.r2{background:linear-gradient(160deg,#eef3f7,#b9c7d3);color:#14222e;min-height:260px}
+.c.r3{background:linear-gradient(160deg,#f3bd92,#c97a45);color:#2b1406;min-height:240px}
+.c.r4,.c.r5{background:#123a5e;min-height:200px;box-shadow:inset 0 0 0 2px #ffffff26}
+.c .no{font-size:15px;font-weight:800;letter-spacing:.04em;opacity:.8}
+.c .no em{font-style:normal;font-size:clamp(44px,5vw,76px);line-height:1;display:block;letter-spacing:-.02em}
+.c .tm{font-size:clamp(22px,2.2vw,32px);font-weight:800;margin-top:8px}
+.c .nm{font-size:16px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c .pt{font-size:clamp(34px,3.6vw,56px);font-weight:800;line-height:1.1;margin-top:10px}
+.c .pt small{font-size:.4em;font-weight:500;margin-left:4px}
+.c .pg{height:8px;border-radius:9px;background:#00000022;margin-top:12px;overflow:hidden}
+.c .pg i{display:block;height:100%;background:currentColor;opacity:.75}
+.c .meta{font-size:14px;opacity:.8;margin-top:6px}
+.c.empty{opacity:.35;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--soft)}
+.crown{position:absolute;right:18px;top:14px;font-size:44px}
+.rest{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:8px 16px}
+.row{display:grid;grid-template-columns:2.4em minmax(0,1fr) minmax(0,1.2fr) 4.2em;gap:12px;align-items:center;background:#ffffff0d;border-radius:14px;padding:10px 16px}
+.row .n{font-size:22px;font-weight:800;color:var(--soft)}
+.row b{font-size:19px}.row .nm{font-size:14px;color:var(--soft);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .bar{display:block;height:10px;background:#ffffff1a;border-radius:9px;overflow:hidden}.row .bar i{display:block;height:100%;background:var(--red)}
+.row .p{font-size:24px;font-weight:800;text-align:right}
+.up{animation:up .9s}
+@keyframes up{0%{box-shadow:0 0 0 3px var(--ok)}100%{box-shadow:0 0 0 0 transparent}}
+footer{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:26px;color:var(--soft);font-size:15px}
+footer .url{background:#ffffff12;border-radius:12px;padding:8px 14px;color:#fff;font-weight:500}
+footer .sp{margin-left:auto;display:flex;gap:8px}
+.ghost{background:#ffffff1a;color:#fff}
+.danger{background:#ffffff12;color:#ffb3ad}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000;color:#fff;padding:12px 18px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.live i,.up{animation:none}.c{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <h1><small>빨간펜 팀 대항전 · 실시간 순위</small>AI 초안, 누가 먼저 고칠까?</h1>
+ <span class="live" id="live"><i></i><span id="liveT">연결 중</span></span>
+ <div class="stats"><div>참여 팀<b id="sTeams">0</b></div><div>완주 팀<b id="sDone">0</b></div><div>찾은 오류 합계<b id="sFound">0</b></div></div>
+</header>
+<section class="top5" id="top5" aria-label="1위부터 5위"></section>
+<section class="rest" id="rest" aria-label="6위부터 10위"></section>
+<footer>
+ <span>교육생 접속 주소</span><span class="url" id="playUrl"></span>
+ <div class="sp"><button class="ghost" id="fs" type="button">전체 화면</button><button class="danger" id="reset" type="button">순위 초기화</button></div>
+</footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const SB='https://pagfantrzcrbibtljday.supabase.co',KEY='sb_publishable_cgHwxi_0Yg-T46bybQeQcQ_tupMhUjn';
+const H={'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tt;const toast=m=>{$('toast').textContent=m;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),2600)};
+$('playUrl').textContent=new URL('../play/index.html',location.href).href;
+let prev={};
+const docTxt=r=>r.done?'완주':`문서 ${r.doc} / 3`;
+function draw(rows){
+  rows.sort((a,b)=>b.score-a.score||b.found-a.found||new Date(a.updated_at)-new Date(b.updated_at));
+  $('sTeams').textContent=rows.length;$('sDone').textContent=rows.filter(r=>r.done).length;$('sFound').textContent=rows.reduce((s,r)=>s+r.found,0);
+  const top=Math.max(1,...rows.map(r=>r.score));
+  const changed=r=>prev[r.team]!=null&&prev[r.team]!==r.score;
+  $('top5').innerHTML=[0,1,2,3,4].map(i=>{const r=rows[i];
+    if(!r)return `<div class="c r${i+1} empty">${i+1}위 자리</div>`;
+    return `<div class="c r${i+1}${changed(r)?' up':''}">${i===0?'<span class="crown" aria-hidden="true">👑</span>':''}<div class="no"><em>${i+1}</em>위</div><div class="tm">${r.team}팀</div><div class="nm">${esc(r.names||'')}</div><div class="pt">${r.score}<small>점</small></div><div class="pg"><i style="width:${r.found/21*100}%"></i></div><div class="meta">${r.found}/21개 · ${docTxt(r)}</div></div>`}).join('');
+  $('rest').innerHTML=rows.slice(5,10).map((r,k)=>`<div class="row${changed(r)?' up':''}"><span class="n">${k+6}</span><span><b>${r.team}팀</b><span class="nm">${esc(r.names||'')}</span></span><span><span class="bar"><i style="width:${Math.max(0,r.score)/top*100}%"></i></span><span class="nm">${r.found}/21개 · ${docTxt(r)}</span></span><span class="p">${r.score}</span></div>`).join('');
+  prev=Object.fromEntries(rows.map(r=>[r.team,r.score]));
+}
+let fails=0;
+async function load(){
+  try{const r=await fetch(`${SB}/rest/v1/rp_scores?room=eq.uljin&select=team,names,score,found,doc,done,updated_at`,{headers:H,cache:'no-store'});
+    if(!r.ok)throw 0;draw(await r.json());fails=0;$('live').classList.remove('bad');$('liveT').textContent='실시간 · '+new Date().toTimeString().slice(0,8)}
+  catch(e){fails++;$('live').classList.add('bad');$('liveT').textContent='연결 끊김 · 다시 시도 중'}
+}
+draw([]);load();setInterval(load,2000);
+$('fs').addEventListener('click',()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})});
+$('reset').addEventListener('click',async()=>{
+  const pin=prompt('순위를 모두 지우려면 초기화 비밀번호를 입력하세요');
+  if(pin==null)return;
+  try{const r=await fetch(`${SB}/rest/v1/rpc/rp_reset`,{method:'POST',headers:H,body:JSON.stringify({p_pin:pin})});const ok=await r.json();
+    if(ok===true){prev={};toast('순위를 비웠습니다');load()}else toast('비밀번호가 맞지 않습니다')}catch(e){toast('초기화하지 못했습니다. 네트워크를 확인하세요')}
+});
+}
+</script>
+</body>
+</html>
