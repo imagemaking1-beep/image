@@ -348,7 +348,7 @@ textarea{min-height:76px;resize:vertical;line-height:1.5}
   <div><b>실시간</b>강사 화면 순위판</div>
  </div>
  <p class="lead">두 사람이 <b>노트북 한 대</b>로 함께 풉니다. 팀 번호와 두 사람 이름을 넣고 시작하세요. 인쇄 활동지는 옆에 두고 메모용으로 씁니다.</p>
- <div class="row"><a class="cta r" id="playLink" href="play/" target="_blank" rel="noopener">게임 시작하기 →</a><span class="src" id="playUrl" style="font-size:16px;color:#bcd3e4"></span></div>
+ <div class="row"><a class="cta r" id="playLink" href="play/index.html" target="_blank" rel="noopener">게임 시작하기 →</a><span class="src" id="playUrl" style="font-size:16px;color:#bcd3e4"></span></div>
 </div></section>
 
 <section class="s md" data-t="AI 초안 점검표"><div class="in">
@@ -730,7 +730,7 @@ document.querySelectorAll('[data-vids]').forEach(el=>el.innerHTML=el.dataset.vid
 $('lib').innerHTML=[1,2,3].map(n=>`<h3>${n}. ${CATN[n]}</h3><ul>${Object.values(CASES).filter(c=>c.cat===n).map(c=>`<li><a href="${c.url}" target="_blank" rel="noopener"><b>${esc(c.org)}</b><span>${esc(c.tx)} · ${esc(c.st)}</span></a></li>`).join('')}</ul>`).join('')+`<h3>4. 강의 중 보여 주기 좋은 영상</h3><ul>${Object.values(VIDS).map(v=>`<li><a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener"><b>${esc(v.t)}</b><span>YouTube · ${esc(v.d)}</span></a></li>`).join('')}</ul>`;
 document.getElementById('docSeg').addEventListener('click',e=>{const b=e.target.closest('[data-alt]');if(!b)return;document.querySelectorAll('#docSeg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));['docA','docB'].forEach(id=>$(id).classList.toggle('on',id===b.dataset.alt))});
 render();showCk();
-$('playUrl').textContent=new URL('play/',location.href).href.replace(/^https?:\/\//,'').replace(/#.*$/,'');
+$('playUrl').textContent=new URL("play/index.html",location.href).href.replace(/^https?:\/\//,'').replace(/#.*$/,'');
 requestAnimationFrame(fromHash);
 }
 </script>
